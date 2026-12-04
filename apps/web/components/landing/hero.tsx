@@ -1,7 +1,6 @@
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import { heroCurl } from "@/lib/samples";
-import { Code } from "./code";
+import { HeroVideo } from "./hero-video";
 
 export function Hero() {
   return (
@@ -27,10 +26,14 @@ export function Hero() {
         </div>
       </div>
       <div className="rise rise-2 min-w-0 lg:col-span-6">
-        <Code code={heroCurl} lang="bash" label="sh" />
+        <HeroVideo />
         <p className="mt-3 text-[0.85rem] text-ink-2">
-          Use a personal token from your dashboard, or run <code>latex-api auth login</code>. The
-          response body is the PDF; errors arrive as problem+json with line numbers.
+          <code>npm i -g @jibaru/latex-api-cli</code>, then <code>latex-api compile</code> any
+          folder. Real templates, compiled by the API. Prefer HTTP?{" "}
+          <a href="#code-title" className="link">
+            One curl call
+          </a>{" "}
+          does the same.
         </p>
       </div>
     </section>

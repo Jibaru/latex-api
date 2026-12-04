@@ -4,6 +4,10 @@ Compile LaTeX in the cloud with one HTTP call. Papers (IEEE), CVs, brochures, po
 reports, compiled by pdflatex, xelatex or lualatex from TeX Live 2026 inside a disposable,
 sandboxed container per job.
 
+<p align="center">
+  <img src=".github/assets/cli-demo.gif" alt="The latex-api CLI compiles a paper, a CV, a poster, a brochure and a thesis; each PDF lands on a pile next to the terminal" width="800">
+</p>
+
 - Public instance: <https://latex-api.crafter.run> · docs at `/docs` · interactive reference at `/reference`
 - OpenAPI 3.1: [`packages/openapi/openapi.json`](packages/openapi/openapi.json)
 - SDK: `@jibaru/latex-api-sdk` · CLI: `@jibaru/latex-api-cli`
