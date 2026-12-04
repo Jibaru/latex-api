@@ -108,6 +108,8 @@ export class InlineJobQueue implements JobQueue {
   }
 
   async enqueue(jobId: string): Promise<void> {
+    // After stop() nothing runs any more; a worker handing a job back must not spin.
+    if (this.controller.signal.aborted) return;
     this.pending.add(jobId);
     setImmediate(() => {
       this.pending.delete(jobId);

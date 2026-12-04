@@ -157,3 +157,57 @@ export async function acquireSlots(deps: CoreDeps, principal: Principal): Promis
     perKey();
   };
 }
+
+export type WorkerSlots = { release: () => void } | "cancelled" | "timeout";
+
+/**
+ * Worker-side variant of {@link acquireSlots}: queued jobs wait for both slots instead of
+ * failing, until `waitMs` passes (the caller re-enqueues the job), the job is cancelled
+ * (`isCancelled` is polled every second) or `signal` aborts.
+ */
+export async function waitForWorkerSlots(
+  deps: CoreDeps,
+  principal: Principal,
+  opts: { waitMs: number; isCancelled: () => Promise<boolean>; signal?: AbortSignal },
+): Promise<WorkerSlots> {
+  const deadline = Date.now() + opts.waitMs;
+  const perKeyBucket =
+    principal.kind === "demo" ? "concurrency:demo" : `concurrency:key:${principal.name}`;
+  const perKeyMax = principal.kind === "demo" ? 1 : deps.limits.rateLimitConcurrentPerKey;
+  let perKey: (() => void) | null = null;
+  let nextCancelCheck = 0;
+  for (;;) {
+    if (opts.signal?.aborted) {
+      perKey?.();
+      return "timeout";
+    }
+    if (Date.now() >= nextCancelCheck) {
+      nextCancelCheck = Date.now() + 1_000;
+      if (await opts.isCancelled()) {
+        perKey?.();
+        return "cancelled";
+      }
+    }
+    perKey ??= await deps.rateLimiter.acquire(perKeyBucket, perKeyMax);
+    if (perKey) {
+      const global = await deps.rateLimiter.acquire(
+        "concurrency:global",
+        deps.limits.maxConcurrentJobs,
+      );
+      if (global) {
+        const key = perKey;
+        return {
+          release: () => {
+            global();
+            key();
+          },
+        };
+      }
+    }
+    if (Date.now() >= deadline) {
+      perKey?.();
+      return "timeout";
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}

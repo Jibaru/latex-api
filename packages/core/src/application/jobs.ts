@@ -9,10 +9,10 @@ import {
   runCompile,
 } from "./compile-pipeline";
 import {
-  acquireSlots,
   type CompileCommand,
   enforceRateLimit,
   resolveOptions,
+  waitForWorkerSlots,
 } from "./compile-project";
 import type { CoreDeps } from "./deps";
 
@@ -58,11 +58,42 @@ export class EnqueueCompileJob {
   }
 }
 
+/**
+ * How long a worker waits for a compile slot before handing the job back to the queue.
+ * The queue expires a job `timeoutMs + 120 s` after it is picked up; waiting at most 90 s
+ * plus the compile (`timeoutMs + 5 s`) stays inside that window.
+ */
+export const WORKER_SLOT_WAIT_MS = 90_000;
+
 /** Worker-side execution of a queued job. */
 export class ProcessCompileJob {
   constructor(private readonly deps: CoreDeps) {}
 
   async execute(jobId: string, workerSignal?: AbortSignal): Promise<CompileJob> {
+    try {
+      return await this.process(jobId, workerSignal);
+    } catch (error) {
+      // Never leave a job "queued" or "running" forever because of an unexpected error.
+      const job = await this.deps.jobs.get(jobId).catch(() => null);
+      if (job && !isTerminal(job.status)) {
+        job.status = "failed";
+        job.finishedAt = this.deps.clock.now();
+        job.error = { reason: "internal", message: "The job could not be processed" };
+        await this.deps.jobs.update(job).catch(() => undefined);
+        await this.deps.workspaces.remove(jobId).catch(() => undefined);
+        this.deps.events.publish({
+          type: "error",
+          jobId,
+          at: job.finishedAt.toISOString(),
+          status: "failed",
+          message: job.error.message,
+        });
+      }
+      throw error;
+    }
+  }
+
+  private async process(jobId: string, workerSignal?: AbortSignal): Promise<CompileJob> {
     const deps = this.deps;
     const job = await deps.jobs.get(jobId);
     if (!job) throw new JobNotFoundError(jobId);
@@ -77,7 +108,19 @@ export class ProcessCompileJob {
       return job;
     }
 
-    const release = await acquireSlots(deps, job.principal);
+    const slots = await waitForWorkerSlots(deps, job.principal, {
+      waitMs: WORKER_SLOT_WAIT_MS,
+      signal: workerSignal,
+      isCancelled: async () => (await deps.jobs.get(job.id))?.status === "cancelled",
+    });
+    if (slots === "cancelled") return (await deps.jobs.get(job.id)) ?? job;
+    if (slots === "timeout") {
+      // Still queued and untouched: hand it back to the queue with a fresh expiry.
+      await deps.queue.enqueue(job.id, { timeoutMs: job.options.timeoutMs });
+      deps.logger.info({ jobId: job.id }, "no compile slot yet; job re-enqueued");
+      return job;
+    }
+    const release = slots.release;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort("timeout"), job.options.timeoutMs + 5_000);
     const offCancel = deps.events.onCancel(job.id, () => controller.abort(cancelSignalReason()));

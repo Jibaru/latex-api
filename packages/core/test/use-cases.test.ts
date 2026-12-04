@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BuildTemplateProject,
   CancelJob,
@@ -12,6 +12,7 @@ import {
   ProcessCompileJob,
   PurgeExpired,
   RateLimitedError,
+  WORKER_SLOT_WAIT_MS,
 } from "../src/index";
 import { MemoryTemplates, makeDeps } from "./fakes";
 
@@ -255,5 +256,75 @@ describe("templates and purge", () => {
     expect(result).toEqual({ jobs: 1, artifactSets: 1 });
     expect(await deps.artifacts.get(job.result!.pdfKey!)).toBeNull();
     expect(await deps.jobs.get(job.id)).toBeNull();
+  });
+});
+
+describe("queued jobs under load", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Takes every global compile slot, as busy sync compiles would. */
+  async function fillGlobalSlots(deps: ReturnType<typeof makeDeps>) {
+    const releases: Array<() => void> = [];
+    for (let i = 0; i < deps.limits.maxConcurrentJobs; i++) {
+      const r = await deps.rateLimiter.acquire("concurrency:global", deps.limits.maxConcurrentJobs);
+      if (r) releases.push(r);
+    }
+    return () => {
+      for (const r of releases) r();
+    };
+  }
+
+  it("waits for a free slot instead of failing", async () => {
+    vi.useFakeTimers();
+    const deps = makeDeps();
+    const queued = await new EnqueueCompileJob(deps).execute({ project: project(), principal });
+    const freeSlots = await fillGlobalSlots(deps);
+    const running = new ProcessCompileJob(deps).execute(queued.id);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(deps.compiler.calls).toHaveLength(0);
+    freeSlots();
+    await vi.advanceTimersByTimeAsync(500);
+    expect((await running).status).toBe("succeeded");
+  });
+
+  it("hands the job back to the queue when no slot frees up in time", async () => {
+    vi.useFakeTimers();
+    const deps = makeDeps();
+    const queued = await new EnqueueCompileJob(deps).execute({ project: project(), principal });
+    await fillGlobalSlots(deps);
+    const running = new ProcessCompileJob(deps).execute(queued.id);
+    await vi.advanceTimersByTimeAsync(WORKER_SLOT_WAIT_MS + 1_000);
+    const job = await running;
+    expect(job.status).toBe("queued");
+    expect(deps.queue.queued).toEqual([queued.id, queued.id]);
+    expect(deps.workspaces.store.has(queued.id)).toBe(true);
+    expect(deps.compiler.calls).toHaveLength(0);
+  });
+
+  it("stops waiting when the job is cancelled", async () => {
+    vi.useFakeTimers();
+    const deps = makeDeps();
+    const queued = await new EnqueueCompileJob(deps).execute({ project: project(), principal });
+    await fillGlobalSlots(deps);
+    const running = new ProcessCompileJob(deps).execute(queued.id);
+    await vi.advanceTimersByTimeAsync(3_000);
+    await new CancelJob(deps).execute(queued.id, principal);
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect((await running).status).toBe("cancelled");
+    expect(deps.compiler.calls).toHaveLength(0);
+  });
+
+  it("marks the job failed on an unexpected error instead of leaving it queued", async () => {
+    const deps = makeDeps();
+    const queued = await new EnqueueCompileJob(deps).execute({ project: project(), principal });
+    deps.rateLimiter.acquire = async () => {
+      throw new Error("limiter down");
+    };
+    await expect(new ProcessCompileJob(deps).execute(queued.id)).rejects.toThrow("limiter down");
+    const job = await new GetJob(deps).execute(queued.id, principal);
+    expect(job.status).toBe("failed");
+    expect(job.error?.reason).toBe("internal");
   });
 });

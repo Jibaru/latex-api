@@ -45,16 +45,6 @@ async function doBoot(): Promise<void> {
     logger.warn({ err: error }, "could not reap orphan containers (is the Docker socket mounted?)");
   }
 
-  if (config.compilerPullOnStart) {
-    // Background: the old image keeps serving until the new one is in place, and the cache
-    // key follows the image version, so results from the previous image are not reused.
-    void compiler
-      .pull()
-      .then(() => compiler.version())
-      .then((version) => logger.info({ version }, "compiler image up to date"))
-      .catch((error) => logger.warn({ err: error }, "could not pull the compiler image"));
-  }
-
   const recovered = await useCases.recoverStaleJobs.execute(0).catch(() => 0);
   if (recovered > 0) logger.warn({ recovered }, "marked stale running jobs as failed");
   await workspaces.sweep(6 * 3_600_000).catch(() => 0);
@@ -85,10 +75,12 @@ async function doBoot(): Promise<void> {
   }
 
   // Registry images (e.g. ghcr.io/...:latest) are refreshed on every start so a redeploy
-  // picks up a new compiler; local tags like latex-compiler:dev are left alone.
-  const refresh = config.compilerImage.includes("/")
-    ? compiler.pull().catch((error) => logger.warn({ err: error }, "compiler image pull failed"))
-    : Promise.resolve();
+  // picks up a new compiler; local tags like latex-compiler:dev are left alone. The pull runs in
+  // the background: the old image keeps serving until the new one is in place.
+  const refresh =
+    config.compilerPullOnStart && config.compilerImage.includes("/")
+      ? compiler.pull().catch((error) => logger.warn({ err: error }, "compiler image pull failed"))
+      : Promise.resolve();
   void refresh
     .then(() => compiler.version())
     .then((v) => logger.info({ compiler: v }, "compiler image ready"))
