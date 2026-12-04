@@ -70,6 +70,7 @@ Put a reverse proxy in front with `/`, `/docs` going to `web` and `/v1`, `/opena
 | `COMPILER_IMAGE`          | yes      |                         | e.g. `ghcr.io/jibaru/latex-compiler:latest`                            |
 | `COMPILER_RUNTIME`        | no       |                         | `runsc` to run compiles under gVisor                                   |
 | `COMPILER_SECCOMP_PROFILE`| no       | bundled CLSI profile    | Path to a seccomp JSON profile                                         |
+| `COMPILER_PULL_ON_START` | no     | `true`                  | Pull `COMPILER_IMAGE` when the API starts, so a moved tag such as `latest` is used; `false` to only pull when it is missing |
 | `COMPILER_USER`           | no       | `65534:65534`           | uid:gid inside the compile container                                   |
 | `DOCKER_SOCKET`           | no       | `/var/run/docker.sock`  |                                                                       |
 | `TEMPLATES_DIR`           | no       | bundled                 | Directory of templates                                                 |

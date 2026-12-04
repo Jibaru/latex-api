@@ -16,6 +16,8 @@ export interface InfraConfig {
   compilerSeccompProfile: string | undefined;
   /** uid:gid for the compile container; defaults to the current process on Linux. */
   compilerUser: string;
+  /** Pull the compiler image at start-up so a moved tag (e.g. latest) is picked up. Default true. */
+  compilerPullOnStart: boolean;
   dockerSocket: string | undefined;
   databaseUrl: string | undefined;
   templatesDir: string;
@@ -100,6 +102,7 @@ export function loadConfig(env: EnvSource = process.env): InfraConfig {
     compilerRuntime: env.COMPILER_RUNTIME || undefined,
     compilerSeccompProfile: env.COMPILER_SECCOMP_PROFILE || undefined,
     compilerUser: env.COMPILER_USER ?? `${uid}:${gid}`,
+    compilerPullOnStart: env.COMPILER_PULL_ON_START !== "false",
     dockerSocket: env.DOCKER_SOCKET || undefined,
     databaseUrl: env.DATABASE_URL || undefined,
     templatesDir: path.resolve(

@@ -45,6 +45,16 @@ async function doBoot(): Promise<void> {
     logger.warn({ err: error }, "could not reap orphan containers (is the Docker socket mounted?)");
   }
 
+  if (config.compilerPullOnStart) {
+    // Background: the old image keeps serving until the new one is in place, and the cache
+    // key follows the image version, so results from the previous image are not reused.
+    void compiler
+      .pull()
+      .then(() => compiler.version())
+      .then((version) => logger.info({ version }, "compiler image up to date"))
+      .catch((error) => logger.warn({ err: error }, "could not pull the compiler image"));
+  }
+
   const recovered = await useCases.recoverStaleJobs.execute(0).catch(() => 0);
   if (recovered > 0) logger.warn({ recovered }, "marked stale running jobs as failed");
   await workspaces.sweep(6 * 3_600_000).catch(() => 0);
