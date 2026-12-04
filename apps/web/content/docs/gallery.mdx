@@ -63,7 +63,7 @@ curl -X POST https://latex-api.crafter.run/v1/gallery \
   -F category=report -F tags="tesis,apa,espanol" -F acceptLicense=true
 ```
 
-The project is compiled first. If LaTeX fails, the response is the same `422 compile_failed` with diagnostics as a normal compile and nothing is published. On success the server keeps the files, the PDF and a PNG of page one. Each user can publish up to 50 templates and 10 publications per hour.
+The project is compiled first. If LaTeX fails, the response is the same `422 compile_failed` with diagnostics as a normal compile and nothing is published. On success the server keeps the files, the PDF and a PNG of page one. Each user can publish up to 50 templates and 30 publications per hour.
 
 With the CLI:
 

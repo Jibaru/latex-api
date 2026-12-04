@@ -86,7 +86,7 @@ export const GALLERY_LIMITS = {
   /** Templates a single user may publish. */
   perUser: 50,
   /** Publications (new or updated) per user per hour. */
-  publishPerHour: 10,
+  publishPerHour: 30,
   reportReasonMax: 500,
 } as const;
 
