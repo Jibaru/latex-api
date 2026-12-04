@@ -35,19 +35,19 @@ const pdf = await api.compile({
 // pdf is a Uint8Array
 ```
 
-Compile errors are thrown as `CompileError` with the parsed diagnostics; other problems as `ApiError`:
+Compile errors are thrown as `CompileFailedError` with the parsed diagnostics; every other failure is a `LatexApiError`:
 
 ```ts
-import { ApiError, CompileError } from "@jibaru/latex-api-sdk";
+import { CompileFailedError, LatexApiError } from "@jibaru/latex-api-sdk";
 
 try {
   await api.compile({ files });
 } catch (err) {
-  if (err instanceof CompileError) {
+  if (err instanceof CompileFailedError) {
     for (const d of err.diagnostics) console.error(`${d.file}:${d.line} ${d.message}`);
     console.error("full log:", err.logUrl);
-  } else if (err instanceof ApiError) {
-    console.error(err.status, err.problem.code, err.problem.detail);
+  } else if (err instanceof LatexApiError) {
+    console.error(err.status, err.code, err.problem?.detail);
   } else throw err;
 }
 ```
