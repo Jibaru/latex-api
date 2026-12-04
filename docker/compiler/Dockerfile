@@ -43,7 +43,7 @@ RUN set -eux; \
         roboto sourcesans lato raleway fira firamath inter montserrat \
         lm-math xits libertinus-fonts gnu-freefont \
         biblatex-ieee biblatex-apa \
-        newtx newpx txfonts pxfonts fontaxes kastrup boondox mathalpha stix2-type1 stix2-otf; \
+        newtx newpx txfonts pxfonts fontaxes kastrup boondox mathalpha stix2-type1 stix2-otf ly1; \
       then break; fi; \
       if [ "${attempt}" = 6 ]; then echo "no usable TeX Live mirror" >&2; exit 1; fi; \
       sleep 10; \
