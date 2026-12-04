@@ -1339,6 +1339,284 @@
             "description": "Moderators only."
           }
         }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "example": "jibaru"
+          },
+          "slug": {
+            "type": "string",
+            "example": "thesis"
+          },
+          "title": {
+            "type": "string"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/LinkVisibility"
+          },
+          "currentVersion": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Version shown at the URL; null until a build succeeds."
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "lastBuild": {
+            "$ref": "#/components/schemas/LinkLastBuild"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "web": {
+                "type": "string",
+                "description": "Viewer page: the permanent URL to share."
+              },
+              "pdf": {
+                "type": "string",
+                "description": "Always the current PDF."
+              },
+              "thumbnail": {
+                "type": "string"
+              },
+              "self": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "web",
+              "pdf",
+              "thumbnail",
+              "self"
+            ]
+          }
+        },
+        "required": [
+          "handle",
+          "slug",
+          "title",
+          "visibility",
+          "currentVersion",
+          "createdAt",
+          "updatedAt",
+          "links"
+        ]
+      },
+      "LinkVisibility": {
+        "type": "string",
+        "enum": [
+          "public",
+          "unlisted",
+          "private"
+        ],
+        "description": "`public`: listed on your profile. `unlisted` (default): anyone with the URL. `private`: only you, with a credential."
+      },
+      "LinkLastBuild": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "failed"
+            ]
+          },
+          "at": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LinkBuildSource"
+          },
+          "jobId": {
+            "type": "string",
+            "description": "Owner only."
+          },
+          "logUrl": {
+            "type": "string",
+            "description": "Owner only; expires with the job."
+          }
+        },
+        "required": [
+          "status",
+          "at"
+        ]
+      },
+      "LinkBuildSource": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "example": "octocat/thesis"
+          },
+          "commit": {
+            "type": "string",
+            "example": "4f2c1e9"
+          },
+          "ref": {
+            "type": "string",
+            "example": "refs/heads/main"
+          },
+          "url": {
+            "type": "string",
+            "description": "Commit, run or pull request URL"
+          }
+        }
+      },
+      "LinkDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Link"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "canEdit": {
+                "type": "boolean"
+              },
+              "versions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LinkVersion"
+                }
+              }
+            },
+            "required": [
+              "canEdit",
+              "versions"
+            ]
+          }
+        ]
+      },
+      "LinkVersion": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "pdfBytes": {
+            "type": "integer"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/Engine"
+          },
+          "entrypoint": {
+            "type": "string"
+          },
+          "fileCount": {
+            "type": "integer"
+          },
+          "sourceBytes": {
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LinkBuildSource"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "pdf": {
+                "type": "string"
+              },
+              "thumbnail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pdf"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "pdfBytes",
+          "engine",
+          "entrypoint",
+          "fileCount",
+          "sourceBytes",
+          "createdAt",
+          "links"
+        ]
+      },
+      "LinkBuildRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CompileRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "visibility": {
+                "$ref": "#/components/schemas/LinkVisibility"
+              },
+              "source": {
+                "$ref": "#/components/schemas/LinkBuildSource"
+              }
+            }
+          }
+        ],
+        "example": {
+          "files": [
+            {
+              "path": "main.tex",
+              "content": "\\documentclass{article}\\begin{document}Hello\\end{document}"
+            }
+          ],
+          "engine": "pdflatex"
+        }
+      },
+      "LinkPatchRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/LinkVisibility"
+          }
+        }
+      },
+      "Handle": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle"
+        ]
       }
     },
     "parameters": {}
@@ -4024,6 +4302,804 @@
           },
           "404": {
             "description": "Unknown template or file",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/links": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "List your links",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your handle, links (newest first) and storage use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "handle": {
+                      "type": "string"
+                    },
+                    "usedBytes": {
+                      "type": "integer"
+                    },
+                    "limits": {
+                      "type": "object",
+                      "properties": {
+                        "links": {
+                          "type": "integer"
+                        },
+                        "versionsKept": {
+                          "type": "integer"
+                        },
+                        "storageBytes": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "links",
+                        "versionsKept",
+                        "storageBytes"
+                      ]
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Link"
+                      }
+                    }
+                  },
+                  "required": [
+                    "handle",
+                    "usedBytes",
+                    "limits",
+                    "links"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a user credential",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/links/{slug}/builds": {
+      "post": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Build a project into a permanent link",
+        "description": "Compiles the project like `POST /v1/compile` and, when it produces a PDF, makes it the new version of the link `/d/<your handle>/<slug>`. The link is created on its first build (unlisted unless `visibility` says otherwise). When the build fails, the previous version stays online and the answer is the same problem document as a failed compile, with the `link` added. Multipart bodies take the source fields as `repo`, `commit`, `ref` and `sourceUrl`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "thesis"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkBuildRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Zip of the project"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "entrypoint": {
+                    "type": "string"
+                  },
+                  "engine": {
+                    "type": "string"
+                  },
+                  "force": {
+                    "type": "string",
+                    "enum": [
+                      "true",
+                      "false"
+                    ]
+                  },
+                  "timeoutMs": {
+                    "type": "string"
+                  },
+                  "bibliography": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "bibtex",
+                      "biber",
+                      "none"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "unlisted",
+                      "private"
+                    ]
+                  },
+                  "repo": {
+                    "type": "string"
+                  },
+                  "commit": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "type": "string"
+                  },
+                  "sourceUrl": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "application/zip": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "New version published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "link": {
+                      "$ref": "#/components/schemas/LinkDetail"
+                    },
+                    "version": {
+                      "$ref": "#/components/schemas/LinkVersion"
+                    },
+                    "job": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "cached": {
+                          "type": "boolean"
+                        },
+                        "durationMs": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "cached",
+                        "durationMs"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "link",
+                    "version",
+                    "job"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid slug, metadata or project",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a user credential",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Too many links or storage full",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "LaTeX reported errors (the link keeps its previous version)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/links/{slug}": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Get one of your links with its versions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "thesis"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "link": {
+                      "$ref": "#/components/schemas/LinkDetail"
+                    }
+                  },
+                  "required": [
+                    "link"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Rename a link or change its visibility",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "thesis"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "link": {
+                      "$ref": "#/components/schemas/LinkDetail"
+                    }
+                  },
+                  "required": [
+                    "link"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid title or visibility",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Delete a link and every version",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "thesis"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "No such link",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/handle": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Your public handle",
+        "description": "The first segment of your link URLs. Claimed from your username on first use.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Handle"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a user credential",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Change your public handle",
+        "description": "Every link moves to the new handle; URLs with the old handle stop working and the old handle can be claimed by someone else.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Handle"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Handle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or reserved handle",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Taken",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/d/{handle}": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Public links of a user",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "jibaru"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Links with `visibility: public` and at least one successful build",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "handle": {
+                      "type": "string"
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Link"
+                      }
+                    }
+                  },
+                  "required": [
+                    "handle",
+                    "links"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown handle",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/d/{handle}/{slug}": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Resolve a link",
+        "description": "Public and unlisted links need no credential; private links only answer their owner.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "jibaru"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "thesis"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Link with its versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "link": {
+                      "$ref": "#/components/schemas/LinkDetail"
+                    }
+                  },
+                  "required": [
+                    "link"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown link, or private",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/d/{handle}/{slug}/pdf": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "The PDF of a link",
+        "description": "Always the latest successful build unless `v` is given. Answers with an `ETag` per version; versioned URLs are cacheable forever.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "jibaru"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "thesis"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "A specific version; defaults to the current one."
+            },
+            "required": false,
+            "description": "A specific version; defaults to the current one.",
+            "name": "v",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "download",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "404": {
+            "description": "Unknown link, no successful build yet, or version pruned",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/d/{handle}/{slug}/thumbnail": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "PNG of the first page",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "jibaru"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "thesis"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "A specific version; defaults to the current one."
+            },
+            "required": false,
+            "description": "A specific version; defaults to the current one.",
+            "name": "v",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "download",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "404": {
+            "description": "Unknown link or no thumbnail",
             "content": {
               "application/problem+json": {
                 "schema": {

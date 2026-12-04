@@ -19,6 +19,7 @@ import { compileCommand, printFailure } from "./commands/compile";
 import { doctorCommand } from "./commands/doctor";
 import { galleryGroup } from "./commands/gallery";
 import { jobsGroup } from "./commands/jobs";
+import { handleGroup, linksGroup } from "./commands/links";
 import { healthCommand, limitsCommand, statsCommand } from "./commands/meta";
 import { profileGroup } from "./commands/profile";
 import { skillGroup } from "./commands/skill";
@@ -110,6 +111,8 @@ export const root: GroupCommand = group({
     jobsGroup,
     templatesGroup,
     galleryGroup,
+    linksGroup,
+    handleGroup,
     skillGroup,
     doctorCommand,
     schemaCommand,

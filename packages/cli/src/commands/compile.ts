@@ -118,6 +118,8 @@ export interface CompileData {
   compileMs: number;
   /** Wall-clock time of the whole command: pack, upload, compile or cache hit, download. */
   totalMs: number;
+  /** With `--link`: where the build was published. */
+  link?: { url: string; pdf: string; version: number };
 }
 
 /** Extracts the byte limit from problem details such as "Request body exceeds 52428800 bytes". */
@@ -261,6 +263,42 @@ export async function compileOnce(app: AppContext, opts: CompileOnceOptions): Pr
   }
 }
 
+/** `compile --link`: builds into the link, then downloads that version's PDF. */
+async function compileToLink(
+  app: AppContext,
+  project: ResolvedProject,
+  slug: string,
+  opts: CompileOnceOptions,
+): Promise<CompileData> {
+  const startedAt = Date.now();
+  const { buildIntoLink } = await import("./links");
+  const result = await buildIntoLink(app, project, {
+    slug,
+    engine: opts.engine,
+    timeout: opts.timeout,
+    bibliography: opts.bibliography,
+    force: opts.force,
+  });
+  const { api } = await app.api({ requireAuth: true });
+  const pdf = await api.links.pdf(result.link.handle, result.link.slug, {
+    version: result.version.version,
+  });
+  await writeOutput(project.outputPath, pdf);
+  return {
+    jobId: result.job.id,
+    entrypoint: project.entrypoint,
+    job: { id: result.job.id, status: "succeeded", cached: result.job.cached, warnings: 0 },
+    pdf: { path: project.outputPath, bytes: pdf.byteLength },
+    compileMs: result.job.cached ? 0 : result.job.durationMs,
+    totalMs: Date.now() - startedAt,
+    link: {
+      url: result.link.links.web,
+      pdf: result.link.links.pdf,
+      version: result.version.version,
+    },
+  };
+}
+
 export function renderCompile(data: CompileData): void {
   const c = colors(rt().stdout);
   const job = data.job as { cached?: boolean; warnings?: number; result?: Job["result"] };
@@ -287,6 +325,11 @@ export const compileCommand = leaf({
       description: "Recompile whenever a project file changes",
     },
     open: { type: "boolean", description: "Open the PDF after a successful compile" },
+    link: {
+      type: "string",
+      description: "Also publish the build to this permanent link (/d/<handle>/<slug>)",
+      valueHint: "slug",
+    },
   },
   contract: {
     data: t.object({
@@ -298,6 +341,11 @@ export const compileCommand = leaf({
         "Server time spent compiling; 0 when served from cache (see job.result.cached)",
       ),
       totalMs: t.number("Wall-clock time of the command, including upload and download"),
+      "link?": t.object({
+        url: t.string("Permanent URL of the link"),
+        pdf: t.string(),
+        version: t.number(),
+      }),
     }),
     exitCodes: [EXIT.OK, EXIT.COMPILE_FAILED, EXIT.USAGE, EXIT.AUTH, EXIT.CONFLICT],
     auth: "required",
@@ -309,6 +357,7 @@ export const compileCommand = leaf({
     "latex-api compile paper/",
     "latex-api compile thesis.tex -o out/thesis.pdf --engine xelatex",
     "latex-api compile paper/ --json | jq '.error.details.diagnostics'",
+    "latex-api compile thesis/ --link thesis",
   ],
   async run({ args, app, machine }) {
     const project = await resolveProject(args.path, {
@@ -324,6 +373,27 @@ export const compileCommand = leaf({
       force: args.force,
       machine,
     };
+    if (args.link !== undefined) {
+      if (args.watch) {
+        throw new CliError("usage", "--link cannot be combined with --watch", {
+          exitCode: EXIT.USAGE,
+          hint: "Publish once you are happy with the result: latex-api compile <dir> --link <slug>",
+        });
+      }
+      const data = await compileToLink(app, project, String(args.link), onceOptions);
+      if (args.open) openFile(project.outputPath);
+      return {
+        data,
+        human: (d) => {
+          renderCompile(d);
+          if (d.link)
+            out(
+              `  ${colors(rt().stdout).bold(d.link.url)} ${colors(rt().stdout).muted(`v${d.link.version}`)}`,
+            );
+        },
+        nextSteps: [`latex-api links get ${args.link}`],
+      };
+    }
     if (!args.watch) {
       const data = await compileOnce(app, onceOptions);
       if (args.open) openFile(project.outputPath);

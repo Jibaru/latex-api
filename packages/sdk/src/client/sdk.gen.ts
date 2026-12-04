@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteV1GalleryByIdData, DeleteV1GalleryByIdErrors, DeleteV1GalleryByIdResponses, DeleteV1GalleryByIdStarData, DeleteV1GalleryByIdStarErrors, DeleteV1GalleryByIdStarResponses, DeleteV1JobsByIdData, DeleteV1JobsByIdErrors, DeleteV1JobsByIdResponses, DeleteV1TokensByIdData, DeleteV1TokensByIdErrors, DeleteV1TokensByIdResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetV1AuthDeviceByCodeData, GetV1AuthDeviceByCodeErrors, GetV1AuthDeviceByCodeResponses, GetV1GalleryByIdArchiveData, GetV1GalleryByIdArchiveErrors, GetV1GalleryByIdArchiveResponses, GetV1GalleryByIdData, GetV1GalleryByIdErrors, GetV1GalleryByIdPdfData, GetV1GalleryByIdPdfErrors, GetV1GalleryByIdPdfResponses, GetV1GalleryByIdResponses, GetV1GalleryByIdThumbnailData, GetV1GalleryByIdThumbnailErrors, GetV1GalleryByIdThumbnailResponses, GetV1GalleryData, GetV1GalleryErrors, GetV1GalleryResponses, GetV1GalleryTagsData, GetV1GalleryTagsResponses, GetV1JobsByIdData, GetV1JobsByIdErrors, GetV1JobsByIdEventsData, GetV1JobsByIdEventsErrors, GetV1JobsByIdEventsResponse, GetV1JobsByIdEventsResponses, GetV1JobsByIdLogData, GetV1JobsByIdLogErrors, GetV1JobsByIdLogResponses, GetV1JobsByIdPdfData, GetV1JobsByIdPdfErrors, GetV1JobsByIdPdfResponses, GetV1JobsByIdResponses, GetV1JobsData, GetV1JobsResponses, GetV1LimitsData, GetV1LimitsResponses, GetV1MeData, GetV1MeErrors, GetV1MeResponses, GetV1StatsData, GetV1StatsErrors, GetV1StatsResponses, GetV1TemplatesByIdArchiveData, GetV1TemplatesByIdArchiveErrors, GetV1TemplatesByIdArchiveResponses, GetV1TemplatesByIdData, GetV1TemplatesByIdErrors, GetV1TemplatesByIdFilesByPathData, GetV1TemplatesByIdFilesByPathErrors, GetV1TemplatesByIdFilesByPathResponses, GetV1TemplatesByIdPreviewData, GetV1TemplatesByIdPreviewErrors, GetV1TemplatesByIdPreviewResponses, GetV1TemplatesByIdResponses, GetV1TemplatesData, GetV1TemplatesResponses, GetV1TokensData, GetV1TokensErrors, GetV1TokensResponses, PatchV1GalleryByIdData, PatchV1GalleryByIdErrors, PatchV1GalleryByIdResponses, PostV1AuthDeviceByCodeApproveData, PostV1AuthDeviceByCodeApproveErrors, PostV1AuthDeviceByCodeApproveResponses, PostV1AuthDeviceByCodeDenyData, PostV1AuthDeviceByCodeDenyErrors, PostV1AuthDeviceByCodeDenyResponses, PostV1AuthDeviceData, PostV1AuthDeviceErrors, PostV1AuthDeviceResponses, PostV1AuthDeviceTokenData, PostV1AuthDeviceTokenErrors, PostV1AuthDeviceTokenResponses, PostV1CompileData, PostV1CompileErrors, PostV1CompileResponses, PostV1DemoCompileData, PostV1DemoCompileErrors, PostV1DemoCompileResponses, PostV1GalleryByIdReportData, PostV1GalleryByIdReportErrors, PostV1GalleryByIdReportResponses, PostV1GalleryData, PostV1GalleryErrors, PostV1GalleryResponses, PostV1JobsData, PostV1JobsErrors, PostV1JobsResponses, PostV1TemplatesByIdCompileData, PostV1TemplatesByIdCompileErrors, PostV1TemplatesByIdCompileResponses, PostV1TemplatesByIdJobsData, PostV1TemplatesByIdJobsErrors, PostV1TemplatesByIdJobsResponses, PostV1TokensData, PostV1TokensErrors, PostV1TokensResponses, PutV1GalleryByIdData, PutV1GalleryByIdErrors, PutV1GalleryByIdResponses, PutV1GalleryByIdStarData, PutV1GalleryByIdStarErrors, PutV1GalleryByIdStarResponses } from './types.gen';
+import type { DeleteV1GalleryByIdData, DeleteV1GalleryByIdErrors, DeleteV1GalleryByIdResponses, DeleteV1GalleryByIdStarData, DeleteV1GalleryByIdStarErrors, DeleteV1GalleryByIdStarResponses, DeleteV1JobsByIdData, DeleteV1JobsByIdErrors, DeleteV1JobsByIdResponses, DeleteV1LinksBySlugData, DeleteV1LinksBySlugErrors, DeleteV1LinksBySlugResponses, DeleteV1TokensByIdData, DeleteV1TokensByIdErrors, DeleteV1TokensByIdResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetV1AuthDeviceByCodeData, GetV1AuthDeviceByCodeErrors, GetV1AuthDeviceByCodeResponses, GetV1dByHandleBySlugData, GetV1dByHandleBySlugErrors, GetV1dByHandleBySlugPdfData, GetV1dByHandleBySlugPdfErrors, GetV1dByHandleBySlugPdfResponses, GetV1dByHandleBySlugResponses, GetV1dByHandleBySlugThumbnailData, GetV1dByHandleBySlugThumbnailErrors, GetV1dByHandleBySlugThumbnailResponses, GetV1dByHandleData, GetV1dByHandleErrors, GetV1dByHandleResponses, GetV1GalleryByIdArchiveData, GetV1GalleryByIdArchiveErrors, GetV1GalleryByIdArchiveResponses, GetV1GalleryByIdData, GetV1GalleryByIdErrors, GetV1GalleryByIdPdfData, GetV1GalleryByIdPdfErrors, GetV1GalleryByIdPdfResponses, GetV1GalleryByIdResponses, GetV1GalleryByIdThumbnailData, GetV1GalleryByIdThumbnailErrors, GetV1GalleryByIdThumbnailResponses, GetV1GalleryData, GetV1GalleryErrors, GetV1GalleryResponses, GetV1GalleryTagsData, GetV1GalleryTagsResponses, GetV1JobsByIdData, GetV1JobsByIdErrors, GetV1JobsByIdEventsData, GetV1JobsByIdEventsErrors, GetV1JobsByIdEventsResponse, GetV1JobsByIdEventsResponses, GetV1JobsByIdLogData, GetV1JobsByIdLogErrors, GetV1JobsByIdLogResponses, GetV1JobsByIdPdfData, GetV1JobsByIdPdfErrors, GetV1JobsByIdPdfResponses, GetV1JobsByIdResponses, GetV1JobsData, GetV1JobsResponses, GetV1LimitsData, GetV1LimitsResponses, GetV1LinksBySlugData, GetV1LinksBySlugErrors, GetV1LinksBySlugResponses, GetV1LinksData, GetV1LinksErrors, GetV1LinksResponses, GetV1MeData, GetV1MeErrors, GetV1MeHandleData, GetV1MeHandleErrors, GetV1MeHandleResponses, GetV1MeResponses, GetV1StatsData, GetV1StatsErrors, GetV1StatsResponses, GetV1TemplatesByIdArchiveData, GetV1TemplatesByIdArchiveErrors, GetV1TemplatesByIdArchiveResponses, GetV1TemplatesByIdData, GetV1TemplatesByIdErrors, GetV1TemplatesByIdFilesByPathData, GetV1TemplatesByIdFilesByPathErrors, GetV1TemplatesByIdFilesByPathResponses, GetV1TemplatesByIdPreviewData, GetV1TemplatesByIdPreviewErrors, GetV1TemplatesByIdPreviewResponses, GetV1TemplatesByIdResponses, GetV1TemplatesData, GetV1TemplatesResponses, GetV1TokensData, GetV1TokensErrors, GetV1TokensResponses, PatchV1GalleryByIdData, PatchV1GalleryByIdErrors, PatchV1GalleryByIdResponses, PatchV1LinksBySlugData, PatchV1LinksBySlugErrors, PatchV1LinksBySlugResponses, PostV1AuthDeviceByCodeApproveData, PostV1AuthDeviceByCodeApproveErrors, PostV1AuthDeviceByCodeApproveResponses, PostV1AuthDeviceByCodeDenyData, PostV1AuthDeviceByCodeDenyErrors, PostV1AuthDeviceByCodeDenyResponses, PostV1AuthDeviceData, PostV1AuthDeviceErrors, PostV1AuthDeviceResponses, PostV1AuthDeviceTokenData, PostV1AuthDeviceTokenErrors, PostV1AuthDeviceTokenResponses, PostV1CompileData, PostV1CompileErrors, PostV1CompileResponses, PostV1DemoCompileData, PostV1DemoCompileErrors, PostV1DemoCompileResponses, PostV1GalleryByIdReportData, PostV1GalleryByIdReportErrors, PostV1GalleryByIdReportResponses, PostV1GalleryData, PostV1GalleryErrors, PostV1GalleryResponses, PostV1JobsData, PostV1JobsErrors, PostV1JobsResponses, PostV1LinksBySlugBuildsData, PostV1LinksBySlugBuildsErrors, PostV1LinksBySlugBuildsResponses, PostV1TemplatesByIdCompileData, PostV1TemplatesByIdCompileErrors, PostV1TemplatesByIdCompileResponses, PostV1TemplatesByIdJobsData, PostV1TemplatesByIdJobsErrors, PostV1TemplatesByIdJobsResponses, PostV1TokensData, PostV1TokensErrors, PostV1TokensResponses, PutV1GalleryByIdData, PutV1GalleryByIdErrors, PutV1GalleryByIdResponses, PutV1GalleryByIdStarData, PutV1GalleryByIdStarErrors, PutV1GalleryByIdStarResponses, PutV1MeHandleData, PutV1MeHandleErrors, PutV1MeHandleResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -411,3 +411,108 @@ export const getV1GalleryByIdPdf = <ThrowOnError extends boolean = false>(option
  * PNG of the first page (600 px wide)
  */
 export const getV1GalleryByIdThumbnail = <ThrowOnError extends boolean = false>(options: Options<GetV1GalleryByIdThumbnailData, ThrowOnError>): RequestResult<GetV1GalleryByIdThumbnailResponses, GetV1GalleryByIdThumbnailErrors, ThrowOnError> => (options.client ?? client).get<GetV1GalleryByIdThumbnailResponses, GetV1GalleryByIdThumbnailErrors, ThrowOnError>({ url: '/v1/gallery/{id}/thumbnail', ...options });
+
+/**
+ * List your links
+ */
+export const getV1Links = <ThrowOnError extends boolean = false>(options?: Options<GetV1LinksData, ThrowOnError>): RequestResult<GetV1LinksResponses, GetV1LinksErrors, ThrowOnError> => (options?.client ?? client).get<GetV1LinksResponses, GetV1LinksErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/links',
+    ...options
+});
+
+/**
+ * Build a project into a permanent link
+ *
+ * Compiles the project like `POST /v1/compile` and, when it produces a PDF, makes it the new version of the link `/d/<your handle>/<slug>`. The link is created on its first build (unlisted unless `visibility` says otherwise). When the build fails, the previous version stays online and the answer is the same problem document as a failed compile, with the `link` added. Multipart bodies take the source fields as `repo`, `commit`, `ref` and `sourceUrl`.
+ */
+export const postV1LinksBySlugBuilds = <ThrowOnError extends boolean = false>(options: Options<PostV1LinksBySlugBuildsData, ThrowOnError>): RequestResult<PostV1LinksBySlugBuildsResponses, PostV1LinksBySlugBuildsErrors, ThrowOnError> => (options.client ?? client).post<PostV1LinksBySlugBuildsResponses, PostV1LinksBySlugBuildsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/links/{slug}/builds',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a link and every version
+ */
+export const deleteV1LinksBySlug = <ThrowOnError extends boolean = false>(options: Options<DeleteV1LinksBySlugData, ThrowOnError>): RequestResult<DeleteV1LinksBySlugResponses, DeleteV1LinksBySlugErrors, ThrowOnError> => (options.client ?? client).delete<DeleteV1LinksBySlugResponses, DeleteV1LinksBySlugErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/links/{slug}',
+    ...options
+});
+
+/**
+ * Get one of your links with its versions
+ */
+export const getV1LinksBySlug = <ThrowOnError extends boolean = false>(options: Options<GetV1LinksBySlugData, ThrowOnError>): RequestResult<GetV1LinksBySlugResponses, GetV1LinksBySlugErrors, ThrowOnError> => (options.client ?? client).get<GetV1LinksBySlugResponses, GetV1LinksBySlugErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/links/{slug}',
+    ...options
+});
+
+/**
+ * Rename a link or change its visibility
+ */
+export const patchV1LinksBySlug = <ThrowOnError extends boolean = false>(options: Options<PatchV1LinksBySlugData, ThrowOnError>): RequestResult<PatchV1LinksBySlugResponses, PatchV1LinksBySlugErrors, ThrowOnError> => (options.client ?? client).patch<PatchV1LinksBySlugResponses, PatchV1LinksBySlugErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/links/{slug}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Your public handle
+ *
+ * The first segment of your link URLs. Claimed from your username on first use.
+ */
+export const getV1MeHandle = <ThrowOnError extends boolean = false>(options?: Options<GetV1MeHandleData, ThrowOnError>): RequestResult<GetV1MeHandleResponses, GetV1MeHandleErrors, ThrowOnError> => (options?.client ?? client).get<GetV1MeHandleResponses, GetV1MeHandleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/handle',
+    ...options
+});
+
+/**
+ * Change your public handle
+ *
+ * Every link moves to the new handle; URLs with the old handle stop working and the old handle can be claimed by someone else.
+ */
+export const putV1MeHandle = <ThrowOnError extends boolean = false>(options: Options<PutV1MeHandleData, ThrowOnError>): RequestResult<PutV1MeHandleResponses, PutV1MeHandleErrors, ThrowOnError> => (options.client ?? client).put<PutV1MeHandleResponses, PutV1MeHandleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/handle',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Public links of a user
+ */
+export const getV1dByHandle = <ThrowOnError extends boolean = false>(options: Options<GetV1dByHandleData, ThrowOnError>): RequestResult<GetV1dByHandleResponses, GetV1dByHandleErrors, ThrowOnError> => (options.client ?? client).get<GetV1dByHandleResponses, GetV1dByHandleErrors, ThrowOnError>({ url: '/v1/d/{handle}', ...options });
+
+/**
+ * Resolve a link
+ *
+ * Public and unlisted links need no credential; private links only answer their owner.
+ */
+export const getV1dByHandleBySlug = <ThrowOnError extends boolean = false>(options: Options<GetV1dByHandleBySlugData, ThrowOnError>): RequestResult<GetV1dByHandleBySlugResponses, GetV1dByHandleBySlugErrors, ThrowOnError> => (options.client ?? client).get<GetV1dByHandleBySlugResponses, GetV1dByHandleBySlugErrors, ThrowOnError>({ url: '/v1/d/{handle}/{slug}', ...options });
+
+/**
+ * The PDF of a link
+ *
+ * Always the latest successful build unless `v` is given. Answers with an `ETag` per version; versioned URLs are cacheable forever.
+ */
+export const getV1dByHandleBySlugPdf = <ThrowOnError extends boolean = false>(options: Options<GetV1dByHandleBySlugPdfData, ThrowOnError>): RequestResult<GetV1dByHandleBySlugPdfResponses, GetV1dByHandleBySlugPdfErrors, ThrowOnError> => (options.client ?? client).get<GetV1dByHandleBySlugPdfResponses, GetV1dByHandleBySlugPdfErrors, ThrowOnError>({ url: '/v1/d/{handle}/{slug}/pdf', ...options });
+
+/**
+ * PNG of the first page
+ */
+export const getV1dByHandleBySlugThumbnail = <ThrowOnError extends boolean = false>(options: Options<GetV1dByHandleBySlugThumbnailData, ThrowOnError>): RequestResult<GetV1dByHandleBySlugThumbnailResponses, GetV1dByHandleBySlugThumbnailErrors, ThrowOnError> => (options.client ?? client).get<GetV1dByHandleBySlugThumbnailResponses, GetV1dByHandleBySlugThumbnailErrors, ThrowOnError>({ url: '/v1/d/{handle}/{slug}/thumbnail', ...options });

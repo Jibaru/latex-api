@@ -23,6 +23,8 @@ curl -X POST https://latex-api.crafter.run/v1/compile \
 | Any project shape | JSON files, multipart uploads, a zip, or a raw `.tex` body; entrypoint and engine are detected (`% !TEX program = xelatex`) |
 | Structured diagnostics | Errors and warnings with file and line, plus the full log; failures are RFC 9457 problem documents |
 | Templates | Ready-to-compile starters: IEEE conference/journal, Awesome-CV, AltaCV, tri-fold brochure, poster, Spanish report |
+| Permanent links | `/d/<handle>/<slug>` always shows the latest successful build; failed builds keep the last good PDF online; last 10 versions kept |
+| GitHub Action | `jibaru/latex-api/packages/action`: compile on push, error annotations on the diff, job summary, publish to a link |
 | Cache | Identical projects are served from a content-addressed cache |
 | Sandbox | One container per compile: no network, read-only root, dropped capabilities, seccomp, memory/CPU/pids limits, shell escape off |
 
@@ -37,6 +39,7 @@ packages/templates  Template bundles + manifest format
 packages/openapi Exported OpenAPI document
 packages/sdk     TypeScript SDK (published)
 packages/cli     Command-line client (published)
+packages/action  GitHub Action (bundled into dist/, run from this repository)
 docker/          Compiler image (TeX Live 2026), compose files, seccomp profile
 ```
 

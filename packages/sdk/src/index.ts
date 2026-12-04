@@ -11,6 +11,9 @@ import type {
   Job,
   JobEnvelope,
   Limits,
+  Link,
+  LinkDetail,
+  LinkVersion,
   Me,
   Stats,
   Template,
@@ -35,6 +38,8 @@ import {
   isTerminalStatus,
   type JobEvent,
   type LatexApiOptions,
+  type LinkBuildInput,
+  type LinkUpdateInput,
   type RequestCallOptions,
   type TemplateCompileInput,
   type WaitOptions,
@@ -579,6 +584,166 @@ export class GalleryApi {
   }
 }
 
+/** Result of `api.links.build`. */
+export interface LinkBuildResult {
+  link: LinkDetail;
+  version: LinkVersion;
+  job: { id: string; cached: boolean; durationMs: number };
+}
+
+/** Your links and storage use, from `api.links.list`. */
+export interface LinkList {
+  handle: string;
+  usedBytes: number;
+  limits: { links: number; versionsKept: number; storageBytes: number };
+  links: Link[];
+}
+
+/**
+ * Permanent links: `/d/<handle>/<slug>` always shows the latest successful build of a
+ * project. Building needs a signed-in user's token; reading public and unlisted links does not.
+ */
+export class LinksApi {
+  constructor(private readonly api: LatexApi) {}
+
+  /**
+   * `POST /v1/links/:slug/builds`: compiles the project and, if it produces a PDF, makes it
+   * the link's new version (creating the link on its first build). Throws
+   * `CompileFailedError` when LaTeX reports errors; the link then keeps its previous version
+   * and the problem carries the `link`.
+   */
+  async build(
+    slug: string,
+    input: LinkBuildInput,
+    opts: RequestCallOptions = {},
+  ): Promise<LinkBuildResult> {
+    const form = new FormData();
+    if ("zip" in input) {
+      form.append(
+        "project",
+        new Blob([input.zip as BlobPart], { type: "application/zip" }),
+        "project.zip",
+      );
+    } else {
+      for (const f of input.files) {
+        const bytes = typeof f.content === "string" ? encodeText(f.content) : f.content;
+        form.append("files", new Blob([bytes as BlobPart]), f.path);
+      }
+    }
+    if (input.entrypoint) form.append("entrypoint", input.entrypoint);
+    if (input.engine) form.append("engine", input.engine);
+    if (input.title !== undefined) form.append("title", input.title);
+    if (input.visibility) form.append("visibility", input.visibility);
+    const { timeoutMs, bibliography, force } = input.options ?? {};
+    if (timeoutMs !== undefined) form.append("timeoutMs", String(timeoutMs));
+    if (bibliography) form.append("bibliography", bibliography);
+    if (force) form.append("force", "true");
+    const source = input.source ?? {};
+    if (source.repo) form.append("repo", source.repo);
+    if (source.commit) form.append("commit", source.commit);
+    if (source.ref) form.append("ref", source.ref);
+    if (source.url) form.append("sourceUrl", source.url);
+    const result = await this.api.client.post({
+      url: "/v1/links/{slug}/builds",
+      path: { slug },
+      body: form,
+      bodySerializer: null,
+      headers: { Accept: "application/json", "Content-Type": null },
+      security: BEARER as unknown as never,
+      signal: opts.signal,
+    });
+    return unwrap<LinkBuildResult>(result as RawResult).data;
+  }
+
+  /** `GET /v1/links`: your handle, links and storage use. */
+  async list(opts: RequestCallOptions = {}): Promise<LinkList> {
+    return unwrap<LinkList>(await ops.getV1Links({ client: this.api.client, signal: opts.signal }))
+      .data;
+  }
+
+  /** `GET /v1/links/:slug`: one of your links (private ones included) with its versions. */
+  async get(slug: string, opts: RequestCallOptions = {}): Promise<LinkDetail> {
+    const { data } = unwrap<{ link: LinkDetail }>(
+      await ops.getV1LinksBySlug({ client: this.api.client, path: { slug }, signal: opts.signal }),
+    );
+    return data.link;
+  }
+
+  /** `PATCH /v1/links/:slug`: rename or change visibility. */
+  async update(
+    slug: string,
+    input: LinkUpdateInput,
+    opts: RequestCallOptions = {},
+  ): Promise<LinkDetail> {
+    const { data } = unwrap<{ link: LinkDetail }>(
+      await ops.patchV1LinksBySlug({
+        client: this.api.client,
+        path: { slug },
+        body: input,
+        signal: opts.signal,
+      }),
+    );
+    return data.link;
+  }
+
+  /** `DELETE /v1/links/:slug`: removes the link and every version. */
+  async delete(slug: string, opts: RequestCallOptions = {}): Promise<void> {
+    unwrap(
+      await ops.deleteV1LinksBySlug({
+        client: this.api.client,
+        path: { slug },
+        signal: opts.signal,
+      }),
+    );
+  }
+
+  /** `GET /v1/me/handle`: the first segment of your link URLs. */
+  async handle(opts: RequestCallOptions = {}): Promise<string> {
+    return unwrap<{ handle: string }>(
+      await ops.getV1MeHandle({ client: this.api.client, signal: opts.signal }),
+    ).data.handle;
+  }
+
+  /** `PUT /v1/me/handle`. Old `/d/<old handle>/...` URLs stop working. */
+  async setHandle(handle: string, opts: RequestCallOptions = {}): Promise<string> {
+    return unwrap<{ handle: string }>(
+      await ops.putV1MeHandle({ client: this.api.client, body: { handle }, signal: opts.signal }),
+    ).data.handle;
+  }
+
+  /** `GET /v1/d/:handle/:slug`: anyone's public or unlisted link (private: owner only). */
+  async resolve(handle: string, slug: string, opts: RequestCallOptions = {}): Promise<LinkDetail> {
+    const { data } = unwrap<{ link: LinkDetail }>(
+      await ops.getV1dByHandleBySlug({
+        client: this.api.client,
+        path: { handle, slug },
+        security: BEARER as unknown as never,
+        signal: opts.signal,
+      }),
+    );
+    return data.link;
+  }
+
+  /** `GET /v1/d/:handle/:slug/pdf`: the current PDF, or a given `version`. */
+  async pdf(
+    handle: string,
+    slug: string,
+    opts: RequestCallOptions & { version?: number } = {},
+  ): Promise<Uint8Array> {
+    const { data } = unwrap<ArrayBuffer>(
+      await ops.getV1dByHandleBySlugPdf({
+        client: this.api.client,
+        path: { handle, slug },
+        query: opts.version === undefined ? undefined : { v: opts.version },
+        security: BEARER as unknown as never,
+        parseAs: "arrayBuffer",
+        signal: opts.signal,
+      }),
+    );
+    return toBytes(data);
+  }
+}
+
 /** Personal API tokens under `/v1/tokens` (secrets are only returned by `create`). */
 export class TokensApi {
   constructor(private readonly api: LatexApi) {}
@@ -664,6 +829,7 @@ export class LatexApi {
   readonly jobs: JobsApi;
   readonly templates: TemplatesApi;
   readonly gallery: GalleryApi;
+  readonly links: LinksApi;
   readonly tokens: TokensApi;
   readonly auth: AuthApi;
   /** @internal */
@@ -704,6 +870,7 @@ export class LatexApi {
     this.jobs = new JobsApi(this);
     this.templates = new TemplatesApi(this);
     this.gallery = new GalleryApi(this);
+    this.links = new LinksApi(this);
     this.tokens = new TokensApi(this);
     this.auth = new AuthApi(this);
   }
@@ -843,6 +1010,11 @@ export type {
   JobEnvelope,
   JobResult,
   Limits,
+  Link,
+  LinkBuildSource,
+  LinkDetail,
+  LinkLastBuild,
+  LinkVersion,
   Me,
   ProjectFile,
   Stats,

@@ -137,7 +137,7 @@ export class ClerkUserDirectory implements UserDirectory {
   private readonly client: ReturnType<typeof createClerkClient>;
   private readonly cache = new Map<
     string,
-    { value: { name: string; imageUrl?: string } | null; at: number }
+    { value: { name: string; imageUrl?: string; username?: string } | null; at: number }
   >();
 
   constructor(secretKey: string) {
@@ -151,7 +151,11 @@ export class ClerkUserDirectory implements UserDirectory {
       const user = await this.client.users.getUser(userId);
       const full = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
       const name = user.username || full || "Anonymous";
-      const value = { name, imageUrl: user.hasImage ? user.imageUrl : undefined };
+      const value = {
+        name,
+        imageUrl: user.hasImage ? user.imageUrl : undefined,
+        username: user.username ?? undefined,
+      };
       this.cache.set(userId, { value, at: Date.now() });
       return value;
     } catch {

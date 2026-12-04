@@ -19,12 +19,16 @@ export function isPublicPath(method: string, path: string): boolean {
     return true;
   if (method === "GET" && path.startsWith("/v1/templates")) return true;
   if (method === "GET" && path.startsWith("/v1/gallery")) return true;
+  if (method === "GET" && path.startsWith("/v1/d/")) return true;
   return false;
 }
 
-/** Public paths where a credential, when sent, still identifies the caller (starred flags). */
+/**
+ * Public paths where a credential, when sent, still identifies the caller (starred flags,
+ * private links for their owner).
+ */
 function identifiesOptionally(method: string, path: string): boolean {
-  return method === "GET" && path.startsWith("/v1/gallery");
+  return method === "GET" && (path.startsWith("/v1/gallery") || path.startsWith("/v1/d/"));
 }
 
 export function bearerAuth(): MiddlewareHandler<Env> {

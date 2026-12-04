@@ -1,6 +1,7 @@
 import type { Engine } from "../domain/engine";
 import type { GalleryTemplate } from "../domain/gallery";
 import type { CompileJob, CompileOptions, JobEvent, JobStatus, Principal } from "../domain/job";
+import type { DocLink, LinkVersion } from "../domain/links";
 import type { Project, ProjectFile } from "../domain/project";
 import type { Template } from "../domain/template";
 
@@ -206,7 +207,43 @@ export interface Archiver {
 
 /** Public profile of a signed-in user, for author bylines. */
 export interface UserDirectory {
-  profile(userId: string): Promise<{ name: string; imageUrl?: string } | null>;
+  profile(userId: string): Promise<{ name: string; imageUrl?: string; username?: string } | null>;
+}
+
+// ---------------------------------------------------------------------------
+// Permanent links
+// ---------------------------------------------------------------------------
+
+export interface LinkRepository {
+  insert(link: DocLink): Promise<void>;
+  update(link: DocLink): Promise<void>;
+  get(id: string): Promise<DocLink | null>;
+  getBySlug(ownerId: string, slug: string): Promise<DocLink | null>;
+  /** Deletes the link and all its versions. */
+  delete(id: string): Promise<void>;
+  /** Newest first. With `publicOnly`, only `visibility = public`. */
+  listByOwner(ownerId: string, publicOnly?: boolean): Promise<DocLink[]>;
+  countByOwner(ownerId: string): Promise<number>;
+  /** Atomically increments and returns the link's version counter. */
+  nextVersion(linkId: string): Promise<number>;
+  insertVersion(version: LinkVersion): Promise<void>;
+  getVersion(linkId: string, version: number): Promise<LinkVersion | null>;
+  /** Newest first. */
+  listVersions(linkId: string): Promise<LinkVersion[]>;
+  deleteVersions(linkId: string, versions: number[]): Promise<void>;
+  /** Bytes the owner keeps: PDFs, thumbnails and distinct source blobs. */
+  storageUsed(ownerId: string): Promise<number>;
+  /** Which of these blob hashes some remaining version of the owner still references. */
+  referencedBlobs(ownerId: string, sha256s: string[]): Promise<Set<string>>;
+}
+
+/** Public handles (`/d/<handle>/...`), one per user. */
+export interface HandleRepository {
+  byUser(userId: string): Promise<string | null>;
+  /** User id that owns the handle, or null. */
+  owner(handle: string): Promise<string | null>;
+  /** Sets the user's handle; false when another user already has it. */
+  set(userId: string, handle: string, at: Date): Promise<boolean>;
 }
 
 // ---------------------------------------------------------------------------

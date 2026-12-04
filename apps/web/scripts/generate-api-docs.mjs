@@ -33,6 +33,17 @@ const names = {
   "get /v1/limits": "limits",
   "get /v1/stats": "stats",
   "get /health": "health",
+  "post /v1/links/{slug}/builds": "build-link",
+  "get /v1/links": "list-links",
+  "get /v1/links/{slug}": "get-link",
+  "patch /v1/links/{slug}": "update-link",
+  "delete /v1/links/{slug}": "delete-link",
+  "get /v1/me/handle": "get-handle",
+  "put /v1/me/handle": "set-handle",
+  "get /v1/d/{handle}": "public-links",
+  "get /v1/d/{handle}/{slug}": "resolve-link",
+  "get /v1/d/{handle}/{slug}/pdf": "link-pdf",
+  "get /v1/d/{handle}/{slug}/thumbnail": "link-thumbnail",
 };
 
 const openapi = createOpenAPI({
@@ -61,7 +72,15 @@ await generateFiles({
 });
 
 // Sidebar titles for the per-tag folders.
-const folderTitles = { compile: "Compile", jobs: "Jobs", templates: "Templates", meta: "Meta" };
+const folderTitles = {
+  compile: "Compile",
+  jobs: "Jobs",
+  templates: "Templates",
+  links: "Links",
+  gallery: "Gallery",
+  account: "Account",
+  meta: "Meta",
+};
 for (const entry of readdirSync(output, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
   const title = folderTitles[entry.name] ?? entry.name;

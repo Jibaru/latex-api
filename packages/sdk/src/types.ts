@@ -180,6 +180,38 @@ export type GalleryPublishInput =
   | (GalleryPublishBase & { zip: Uint8Array })
   | (GalleryPublishBase & { files: ProjectFileInput[] });
 
+export type LinkVisibility = "public" | "unlisted" | "private";
+
+/** Where a link build came from (a commit, a CI run). Shown next to the version. */
+export interface LinkBuildSourceInput {
+  repo?: string;
+  commit?: string;
+  ref?: string;
+  /** Commit, run or pull request URL. */
+  url?: string;
+}
+
+interface LinkBuildBase {
+  entrypoint?: string;
+  engine?: Engine;
+  /** Applied on every build when given; a new link defaults to its slug. */
+  title?: string;
+  /** Applied when given; a new link defaults to `unlisted`. */
+  visibility?: LinkVisibility;
+  source?: LinkBuildSourceInput;
+  /** Timeout, bibliography tool and `force` (skip the cache). Webhooks are ignored. */
+  options?: CompileRequestOptions;
+}
+
+export type LinkBuildInput =
+  | (LinkBuildBase & { zip: Uint8Array })
+  | (LinkBuildBase & { files: ProjectFileInput[] });
+
+export interface LinkUpdateInput {
+  title?: string;
+  visibility?: LinkVisibility;
+}
+
 export interface GalleryUpdateInput {
   name?: string;
   description?: string;

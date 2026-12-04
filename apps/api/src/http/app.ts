@@ -10,6 +10,7 @@ import { registerAccountRoutes } from "./routes/account";
 import { registerCompileRoutes } from "./routes/compile";
 import { registerGalleryRoutes } from "./routes/gallery";
 import { registerJobRoutes } from "./routes/jobs";
+import { registerLinkRoutes } from "./routes/links";
 import { API_VERSION, registerMetaRoutes } from "./routes/meta";
 import { registerTemplateRoutes } from "./routes/templates";
 
@@ -107,6 +108,7 @@ export function createHttpApp(
   registerJobRoutes(hono);
   registerTemplateRoutes(hono);
   registerGalleryRoutes(hono);
+  registerLinkRoutes(hono);
 
   hono.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
     type: "http",

@@ -4,5 +4,6 @@ export * from "./compile-project";
 export * from "./deps";
 export * from "./gallery";
 export * from "./jobs";
+export * from "./links";
 export * from "./maintenance";
 export * from "./templates";

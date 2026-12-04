@@ -99,6 +99,9 @@ latex-api token list|create|revoke
 latex-api profile list|get|use|set|rename|remove
 latex-api jobs create|get|list|wait|logs|cancel|pdf
 latex-api templates list|get|init|preview|compile
+latex-api gallery search|get|use|publish|star|unstar|remove
+latex-api links publish|list|get|set|remove
+latex-api handle get|set
 latex-api skill get|install
 latex-api doctor | schema | health | limits | stats
 ```
@@ -118,6 +121,7 @@ Global flags: `--json`, `--profile <name>`, `-q/--quiet`, `-h/--help`, `-v/--ver
 | `--force` | Skip the server-side cache |
 | `-w, --watch` | Recompile on changes; in machine mode one envelope per compile |
 | `--open` | Open the PDF with the default viewer |
+| `--link <slug>` | Also publish the build to a [permanent link](/docs/links) (not with `--watch`) |
 
 On LaTeX errors it exits 1. On a terminal you get a compact report (`file:line: error: message`, errors first, then the log URL); in machine mode the same diagnostics are in `error.details.diagnostics`.
 
@@ -155,6 +159,21 @@ latex-api templates preview cv-awesome -o cv.pdf
 latex-api templates compile cv-awesome ./my-cv -o cv.pdf
 ```
 
+### `links` (permanent links)
+
+```bash
+latex-api links publish ./thesis --slug thesis       # create or update /d/<handle>/thesis
+latex-api links publish cv.tex --slug cv --visibility public --yes
+latex-api links list                                 # your links and storage use
+latex-api links get thesis                           # versions with their commits
+latex-api links set thesis --visibility private
+latex-api links remove draft --yes
+latex-api handle get
+latex-api handle set ada-lovelace --yes              # old /d/<handle>/... URLs stop working
+```
+
+`links publish` compiles the project and makes it the new version of the link; on LaTeX errors it exits 1 with the same diagnostics as `compile`, and the link keeps its previous version. The slug defaults to the folder name. The commit, branch and GitHub repository are read from the local git checkout, or from the GitHub Actions environment; `--repo`, `--commit`, `--ref` and `--source-url` override them. See [Permanent links](/docs/links).
+
 ### `doctor`
 
 Runs `config`, `profile`, `credential` (and where it is stored), `credential_valid` (a real `/v1/me` call), `api_reachable` (`/health`), `compiler` and `cli_version` (npm latest, skipped offline). Each check is `pass|fail|warn|skip` with a hint; any `fail` gives `ok: false`, `error.code: "doctor_failed"`, the checks in `error.details.checks`, and exit 2, 3 or 4 depending on the first failure.
@@ -183,3 +202,5 @@ Server health (a degraded server is `server_degraded`, exit 3), effective limits
   env:
     LATEX_API_TOKEN: ${{ secrets.LATEX_API_TOKEN }}
 ```
+
+On GitHub, the [GitHub Action](/docs/github-action) adds error annotations on the diff, a job summary and permanent links.

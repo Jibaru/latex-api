@@ -85,6 +85,28 @@ const pdf = await api.templates.compile("ieee-conference", {
 const job = await api.templates.createJob("cv-awesome", { files });
 ```
 
+## Permanent links
+
+```ts
+// Compile into /d/<handle>/thesis; the link is created on the first build.
+const { link, version } = await api.links.build("thesis", {
+  zip,                         // or files: [{ path, content }]
+  entrypoint: "main.tex",
+  visibility: "unlisted",      // default for a new link
+  source: { repo: "ada/thesis", commit: sha },
+});
+link.links.web;                // https://latex-api.crafter.run/d/ada/thesis
+
+await api.links.list();                       // { handle, usedBytes, limits, links }
+await api.links.get("thesis");                // with versions
+await api.links.update("thesis", { visibility: "private" });
+await api.links.delete("thesis");
+await api.links.pdf("ada", "thesis", { version: 2 }); // anyone's public or unlisted link
+await api.links.setHandle("ada-lovelace");
+```
+
+A failed build throws `CompileFailedError` with the diagnostics; `error.problem.link` shows the link, which keeps its previous version. See [Permanent links](/docs/links).
+
 ## Meta
 
 ```ts

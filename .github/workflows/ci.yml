@@ -31,6 +31,10 @@ jobs:
         run: |
           pnpm --filter @latex-api/api openapi
           git diff --exit-code -- packages/openapi/openapi.json
+      - name: GitHub Action bundle is up to date
+        run: |
+          pnpm turbo run build --filter=@latex-api/action
+          git diff --exit-code -- packages/action/dist
 
   integration:
     name: Integration (real compiler image)

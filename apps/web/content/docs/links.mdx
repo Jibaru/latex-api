@@ -1,0 +1,111 @@
+---
+title: Permanent links
+description: A fixed URL that always shows the latest successful build of a LaTeX project. Rebuild, and the same link shows the new PDF.
+---
+
+A compile gives you a PDF that expires with its job after 24 hours. A **link** gives the build a home that does not change:
+
+```
+https://latex-api.crafter.run/d/<handle>/<slug>        page with the PDF, versions and share options
+https://latex-api.crafter.run/v1/d/<handle>/<slug>/pdf always the latest PDF
+```
+
+Every build you send to a link becomes a new **version**, and the URL starts showing it. When a build fails, the link keeps showing the previous version and records the failure, so a broken commit never takes your document offline.
+
+`<handle>` is yours: on first use it is taken from your username, and you can change it in the [dashboard](/dashboard/links), with `latex-api handle set`, or with `PUT /v1/me/handle`. `<slug>` names the link: 1 to 60 characters of `a-z`, `0-9` and `-`.
+
+## Build into a link
+
+The [CLI](/docs/cli) creates the link on the first build:
+
+```bash
+latex-api links publish ./thesis --slug thesis
+# ✔ thesis  v1 · 42 pages · 1.2 MB
+#   https://latex-api.crafter.run/d/ada/thesis
+```
+
+Run it again after editing and the same URL shows v2. `latex-api compile ./thesis --link thesis` does the same and also writes the PDF locally. From GitHub, use the [GitHub Action](/docs/github-action) so every push rebuilds the link.
+
+With the API, send the same body as [`/v1/compile`](/docs/compile) (JSON `files`, a multipart `project` zip or `files[]` parts, or a raw zip) to `POST /v1/links/{slug}/builds`:
+
+```bash
+curl -X POST https://latex-api.crafter.run/v1/links/thesis/builds \
+  -H "Authorization: Bearer $LATEX_API_TOKEN" \
+  -F project=@thesis.zip -F entrypoint=main.tex \
+  -F commit="$(git rev-parse HEAD)" -F repo=ada/thesis
+```
+
+| Field | Meaning |
+|---|---|
+| `title` | Shown on the page; a new link defaults to its slug |
+| `visibility` | `unlisted` (default for a new link), `public` or `private` |
+| `repo`, `commit`, `ref`, `sourceUrl` | Where the build came from, shown next to the version. In JSON bodies: `source: { repo, commit, ref, url }` |
+| `entrypoint`, `engine`, `timeoutMs`, `bibliography`, `force` | As in [compile](/docs/compile) |
+
+A successful build answers `201` with the `link` (its versions included), the new `version` and the `job`. A failed one answers exactly like a failed compile (`422 compile_failed` with `diagnostics`, or `408`, ...) plus the `link`, whose `lastBuild.status` is `failed` and whose `currentVersion` is unchanged.
+
+Building needs a personal token (`lta_…`) or a browser session: links belong to a user. Operator keys from `API_KEYS` get `403`.
+
+## Visibility
+
+| Value | Who can open it |
+|---|---|
+| `unlisted` | Anyone with the URL. Not listed anywhere, not indexed by search engines |
+| `public` | Anyone, and it is listed at `/d/<handle>` |
+| `private` | Only you, with a credential. Everyone else gets `404` |
+
+Change it with `latex-api links set <slug> --visibility private`, in the dashboard, or with `PATCH /v1/links/{slug}`.
+
+## Versions
+
+The last 10 versions of each link are kept; older ones are deleted with their files. Each version records its PDF, a PNG of page one, the page count, the source (commit, repo, ref) and the manifest of its source files (path, size and SHA-256).
+
+```bash
+curl -o v3.pdf "https://latex-api.crafter.run/v1/d/ada/thesis/pdf?v=3"
+```
+
+Without `v` you get the current version; that URL is cached for a minute and revalidated with its `ETag`, while a URL with `v` never changes and is cached for a year. `?download=true` asks the browser to save instead of display. The `X-Link-Version` header says which version was served.
+
+The source files are stored once per user even when many versions or links share them. They are kept so a later release can upload only the files that changed.
+
+## Routes
+
+| Route | Auth | Returns |
+|---|---|---|
+| `POST /v1/links/{slug}/builds` | user | Build into the link: `201 { link, version, job }` or the compile problem plus `link` |
+| `GET /v1/links` | user | `{ handle, usedBytes, limits, links }` |
+| `GET /v1/links/{slug}` | user | Your link, private ones included, with its versions |
+| `PATCH /v1/links/{slug}` | user | Change `title` or `visibility` |
+| `DELETE /v1/links/{slug}` | user | `204`; every version and file is deleted |
+| `GET` / `PUT /v1/me/handle` | user | `{ handle }` |
+| `GET /v1/d/{handle}` | none | Public links of a user |
+| `GET /v1/d/{handle}/{slug}` | none¹ | The link with its versions |
+| `GET /v1/d/{handle}/{slug}/pdf` | none¹ | The PDF (`?v=N`, `?download=true`) |
+| `GET /v1/d/{handle}/{slug}/thumbnail` | none¹ | PNG of page one (`?v=N`) |
+
+¹ Private links answer only their owner. Send a token to read your own.
+
+Failure details (`lastBuild.message`, `jobId` and the log URL) are only shown to the owner.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Links per user | 20 |
+| Versions kept per link | 10 |
+| Storage per user (PDFs, thumbnails and distinct source files) | 200 MB |
+| Builds | Count against your compile rate limit, like `/v1/compile` |
+
+A build past the storage limit fails with `409 conflict`; delete a link to free space. Changing your handle moves every link to the new handle; URLs with the old one stop working and the old handle can be claimed by someone else.
+
+## Sharing
+
+The link page offers the URL, the always-latest PDF URL, a Markdown snippet for a README and an embed:
+
+```md
+[![My thesis](https://latex-api.crafter.run/v1/d/ada/thesis/thumbnail)](https://latex-api.crafter.run/d/ada/thesis)
+```
+
+```html
+<iframe src="https://latex-api.crafter.run/v1/d/ada/thesis/pdf" width="100%" height="800"></iframe>
+```

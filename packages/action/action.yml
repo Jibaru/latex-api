@@ -1,0 +1,65 @@
+name: LaTeX API
+description: Compile a LaTeX project to PDF with the LaTeX API, annotate errors on the code, and publish it to a permanent link.
+author: jibaru
+branding:
+  icon: file-text
+  color: gray-dark
+
+inputs:
+  token:
+    description: Personal API token (`lta_…`) from https://latex-api.crafter.run/dashboard/tokens. Store it as a secret.
+    required: true
+  path:
+    description: Project directory, relative to the repository root.
+    required: false
+    default: "."
+  entrypoint:
+    description: Main .tex file inside `path`. Guessed when there is a single .tex or a main.tex.
+    required: false
+  engine:
+    description: pdflatex, xelatex or lualatex. Detected from `% !TEX program = …` when omitted.
+    required: false
+  bibliography:
+    description: auto, bibtex, biber or none.
+    required: false
+  timeout:
+    description: Compile timeout in milliseconds (capped by the server).
+    required: false
+  output:
+    description: Where to write the PDF, relative to the repository root. Default `<path>/<entrypoint name>.pdf`.
+    required: false
+  link:
+    description: Publish the build to this permanent link slug, e.g. `thesis` → https://latex-api.crafter.run/d/<your handle>/thesis. Leave empty to only compile.
+    required: false
+  title:
+    description: Title of the link page (default the slug; only with `link`).
+    required: false
+  visibility:
+    description: public, unlisted or private (only with `link`; a new link defaults to unlisted).
+    required: false
+  fail-on-error:
+    description: Fail the step when LaTeX reports errors. Set to false to only annotate.
+    required: false
+    default: "true"
+  api-url:
+    description: Base URL of the LaTeX API (for self-hosted servers).
+    required: false
+    default: https://latex-api.crafter.run
+
+outputs:
+  pdf:
+    description: Path of the PDF written by the step (empty when the compile failed).
+  job-id:
+    description: Id of the compile job.
+  url:
+    description: Permanent link page, when `link` is set.
+  pdf-url:
+    description: URL that always serves the link's latest PDF, when `link` is set.
+  version:
+    description: Version number the build became, when `link` is set.
+  errors:
+    description: Number of LaTeX errors (0 on success).
+
+runs:
+  using: node24
+  main: dist/index.mjs

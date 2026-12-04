@@ -1,25 +1,34 @@
 import {
   ApproveDeviceAuthorization,
+  BuildLink,
   BuildTemplateProject,
   CancelJob,
   CompileProject,
   type CoreDeps,
   CreateApiToken,
   DeleteGalleryTemplate,
+  DeleteLink,
   DenyDeviceAuthorization,
   EnqueueCompileJob,
   type GalleryDeps,
   GetDeviceAuthorization,
   GetGalleryAsset,
   GetGalleryTemplate,
+  GetHandle,
   GetHealth,
   GetJob,
   GetLimits,
+  GetLink,
+  GetLinkAsset,
+  GetMyLink,
   GetStats,
   GetTemplate,
+  type LinkDeps,
   ListApiTokens,
   ListGalleryTags,
   ListJobs,
+  ListMyLinks,
+  ListPublicLinks,
   ListTemplates,
   PollDeviceAuthorization,
   ProcessCompileJob,
@@ -31,9 +40,11 @@ import {
   ResolveCredential,
   RevokeApiToken,
   SearchGallery,
+  SetHandle,
   StarGalleryTemplate,
   StartDeviceAuthorization,
   UpdateGalleryTemplate,
+  UpdateLink,
 } from "@latex-api/core";
 import {
   anonymousDirectory,
@@ -57,14 +68,18 @@ import {
   MemoryApiTokenRepository,
   MemoryDeviceAuthRepository,
   MemoryGalleryRepository,
+  MemoryHandleRepository,
   MemoryJobEvents,
   MemoryJobRepository,
+  MemoryLinkRepository,
   MemoryRateLimiter,
   PgApiTokenRepository,
   PgBossQueue,
   PgDeviceAuthRepository,
   PgGalleryRepository,
+  PgHandleRepository,
   PgJobRepository,
+  PgLinkRepository,
   type PgPool,
   systemClock,
   uuidIds,
@@ -74,6 +89,7 @@ export interface Container {
   config: InfraConfig;
   deps: CoreDeps;
   galleryDeps: GalleryDeps;
+  linkDeps: LinkDeps;
   embedder: LocalEmbedder | HashingEmbedder;
   compiler: DockerSiblingCompiler;
   workspaces: FsWorkspaces;
@@ -117,6 +133,16 @@ export interface Container {
     reportGallery: ReportGalleryTemplate;
     galleryTags: ListGalleryTags;
     reindexGallery: ReindexGallery;
+    buildLink: BuildLink;
+    getLink: GetLink;
+    getLinkAsset: GetLinkAsset;
+    getMyLink: GetMyLink;
+    listMyLinks: ListMyLinks;
+    listPublicLinks: ListPublicLinks;
+    updateLink: UpdateLink;
+    deleteLink: DeleteLink;
+    getHandle: GetHandle;
+    setHandle: SetHandle;
   };
 }
 
@@ -209,11 +235,17 @@ export function build(config: InfraConfig): Container {
     archiver: fflateArchiver,
     galleryAdmins: config.galleryAdmins,
   });
+  // Also the same object, so the link use cases see the same thumbnailer and user directory.
+  const linkDeps: LinkDeps = Object.assign(galleryDeps, {
+    links: pool ? new PgLinkRepository(pool) : new MemoryLinkRepository(),
+    handles: pool ? new PgHandleRepository(pool) : new MemoryHandleRepository(),
+  });
 
   return {
     config,
     deps,
     galleryDeps,
+    linkDeps,
     embedder,
     compiler,
     workspaces,
@@ -257,6 +289,16 @@ export function build(config: InfraConfig): Container {
       reportGallery: new ReportGalleryTemplate(galleryDeps),
       galleryTags: new ListGalleryTags(galleryDeps),
       reindexGallery: new ReindexGallery(galleryDeps),
+      buildLink: new BuildLink(linkDeps),
+      getLink: new GetLink(linkDeps),
+      getLinkAsset: new GetLinkAsset(linkDeps),
+      getMyLink: new GetMyLink(linkDeps),
+      listMyLinks: new ListMyLinks(linkDeps),
+      listPublicLinks: new ListPublicLinks(linkDeps),
+      updateLink: new UpdateLink(linkDeps),
+      deleteLink: new DeleteLink(linkDeps),
+      getHandle: new GetHandle(linkDeps),
+      setHandle: new SetHandle(linkDeps),
     },
   };
 }

@@ -131,6 +131,46 @@ const MIGRATIONS: Array<{ id: string; sql: string }> = [
     id: "0004_gallery_embedding_model",
     sql: "ALTER TABLE gallery_templates ADD COLUMN IF NOT EXISTS embedding_model TEXT;",
   },
+  {
+    id: "0005_links",
+    sql: `
+      CREATE TABLE IF NOT EXISTS user_handles (
+        user_id    TEXT PRIMARY KEY,
+        handle     TEXT NOT NULL UNIQUE,
+        updated_at TIMESTAMPTZ NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS links (
+        id              TEXT PRIMARY KEY,
+        owner_id        TEXT NOT NULL,
+        slug            TEXT NOT NULL,
+        title           TEXT NOT NULL,
+        visibility      TEXT NOT NULL,
+        current_version INTEGER,
+        version_counter INTEGER NOT NULL DEFAULT 0,
+        last_build      JSONB,
+        created_at      TIMESTAMPTZ NOT NULL,
+        updated_at      TIMESTAMPTZ NOT NULL,
+        UNIQUE (owner_id, slug)
+      );
+      CREATE INDEX IF NOT EXISTS links_owner_idx ON links (owner_id, updated_at DESC);
+
+      CREATE TABLE IF NOT EXISTS link_versions (
+        link_id         TEXT NOT NULL REFERENCES links(id) ON DELETE CASCADE,
+        version         INTEGER NOT NULL,
+        job_id          TEXT NOT NULL,
+        engine          TEXT NOT NULL,
+        entrypoint      TEXT NOT NULL,
+        pages           INTEGER,
+        pdf_bytes       BIGINT NOT NULL,
+        thumbnail_bytes BIGINT NOT NULL DEFAULT 0,
+        files           JSONB NOT NULL,
+        source          JSONB,
+        created_at      TIMESTAMPTZ NOT NULL,
+        PRIMARY KEY (link_id, version)
+      );
+    `,
+  },
 ];
 
 /** Tiny forward-only migrator; keeps the API free of a migration toolchain at runtime. */

@@ -193,8 +193,16 @@ async function parseInput(c: Context<Env>) {
   return fromRequest(c, limits);
 }
 
-/** Shared by /v1/compile, template compile and demo compile. */
-export async function respondSync(c: Context<Env>, job: CompileJob): Promise<Response> {
+/**
+ * Shared by /v1/compile, template compile, demo compile, gallery and link builds.
+ * Answers a terminal sync job: the PDF (or the job as JSON) on success, a problem document
+ * otherwise. `extra` is merged into failure problem documents (e.g. the link a build targeted).
+ */
+export async function respondSync(
+  c: Context<Env>,
+  job: CompileJob,
+  extra: Record<string, unknown> = {},
+): Promise<Response> {
   const container = c.get("container");
   const base = container.config.publicUrl;
   const dto = toJobDto(job, base);
@@ -234,18 +242,33 @@ export async function respondSync(c: Context<Env>, job: CompileJob): Promise<Res
         jobId: job.id,
         logUrl: dto.result?.logUrl,
         diagnostics: job.result?.diagnostics ?? [],
+        ...extra,
       },
       headers,
     );
   }
   if (job.status === "cancelled") {
-    return problem(c, 499, "cancelled", "Compilation was cancelled", { jobId: job.id }, headers);
+    return problem(
+      c,
+      499,
+      "cancelled",
+      "Compilation was cancelled",
+      { jobId: job.id, ...extra },
+      headers,
+    );
   }
   if (job.error?.reason === "compiler_unavailable") {
-    return problem(c, 503, "compiler_unavailable", job.error.message, { jobId: job.id }, headers);
+    return problem(
+      c,
+      503,
+      "compiler_unavailable",
+      job.error.message,
+      { jobId: job.id, ...extra },
+      headers,
+    );
   }
   if (job.error?.reason === "internal") {
-    return problem(c, 500, "internal", job.error.message, { jobId: job.id }, headers);
+    return problem(c, 500, "internal", job.error.message, { jobId: job.id, ...extra }, headers);
   }
   return problem(
     c,
@@ -259,6 +282,7 @@ export async function respondSync(c: Context<Env>, job: CompileJob): Promise<Res
       warnings: job.result?.warnings ?? 0,
       logUrl: dto.result?.logUrl ?? `${dto.links.self}/log`,
       pdfUrl: dto.result?.pdfUrl,
+      ...extra,
     },
     headers,
   );

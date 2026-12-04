@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# The GitHub Action runs its bundle straight from the checkout.
+!packages/action/dist/
 .next/
 .turbo/
 out/

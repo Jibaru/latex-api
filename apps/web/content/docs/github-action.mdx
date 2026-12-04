@@ -1,0 +1,140 @@
+---
+title: GitHub Action
+description: Compile the LaTeX in your repository on every push, see errors on the right line of the diff, and keep a permanent link to the latest PDF.
+---
+
+The action compiles a LaTeX project in your repository with the LaTeX API. No TeX installation runs on the GitHub runner, so a build takes seconds instead of the minutes a full TeX Live install needs.
+
+It:
+
+- writes the PDF into the workspace, ready for `actions/upload-artifact` or a release;
+- turns LaTeX errors into annotations on the right file and line, which show in the pull request diff;
+- writes a job summary with the result;
+- with `link`, publishes the build to a [permanent link](/docs/links): the same URL always shows the latest successful PDF, and each build records its commit.
+
+## Set up
+
+1. Create a personal API token in the [dashboard](/dashboard/tokens) (or `latex-api token create --name github-actions`).
+2. Add it to the repository as a secret named `LATEX_API_TOKEN`: **Settings → Secrets and variables → Actions → New repository secret**.
+3. Add the workflow:
+
+```yaml title=".github/workflows/latex.yml"
+name: LaTeX
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jibaru/latex-api/packages/action@main
+        id: latex
+        with:
+          token: ${{ secrets.LATEX_API_TOKEN }}
+          path: thesis
+          entrypoint: main.tex
+          # Only publish from main; pull requests just compile and annotate.
+          link: ${{ github.ref == 'refs/heads/main' && 'thesis' || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf
+          path: ${{ steps.latex.outputs.pdf }}
+```
+
+After the first push to `main`, the job summary shows the link, e.g. `https://latex-api.crafter.run/d/<your handle>/thesis`. Share it once; it keeps showing the newest version.
+
+Pin `@main` to a commit SHA if you want builds that never change under you.
+
+## Inputs
+
+| Input | Default | Description |
+|---|---|---|
+| `token` | **required** | Personal API token (`lta_…`), from a secret |
+| `path` | `.` | Project directory, relative to the repository root |
+| `entrypoint` | guessed | Main `.tex` inside `path`; guessed when there is one `.tex` or a `main.tex` |
+| `engine` | detected | `pdflatex`, `xelatex` or `lualatex`; otherwise read from `% !TEX program = …` |
+| `bibliography` | `auto` | `auto`, `bibtex`, `biber` or `none` |
+| `timeout` | server default | Compile timeout in milliseconds |
+| `output` | `<path>/<entrypoint>.pdf` | Where to write the PDF, relative to the repository root |
+| `link` | none | Publish the build to this link slug |
+| `title` | the slug | Title of the link page |
+| `visibility` | `unlisted` for a new link | `public`, `unlisted` or `private` |
+| `fail-on-error` | `true` | `false` turns LaTeX errors into warnings and lets the job pass |
+| `api-url` | `https://latex-api.crafter.run` | For a [self-hosted](/docs/self-hosting) server |
+
+The project is uploaded as a zip that honours `.gitignore` and `.latexapiignore`, like the CLI.
+
+## Outputs
+
+| Output | Description |
+|---|---|
+| `pdf` | Path of the PDF written (empty when the compile failed) |
+| `job-id` | Id of the compile job |
+| `errors` | Number of LaTeX errors |
+| `url` | Link page, with `link` |
+| `pdf-url` | URL that always serves the latest PDF, with `link` |
+| `version` | Version the build became, with `link` |
+
+## When LaTeX fails
+
+The step fails (unless `fail-on-error: false`), each error becomes an annotation such as
+
+```
+thesis/chapters/intro.tex#L12 — LaTeX error: Undefined control sequence
+```
+
+and the summary lists every error. With `link`, the link keeps showing its last good version, and its page notes that the latest build failed.
+
+## More examples
+
+Attach the PDF to every release:
+
+```yaml
+on:
+  release:
+    types: [published]
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jibaru/latex-api/packages/action@main
+        id: latex
+        with:
+          token: ${{ secrets.LATEX_API_TOKEN }}
+          path: paper
+      - run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.latex.outputs.pdf }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+```
+
+Several documents in one repository: one step per document, each with its own `path` and `link` (`cv`, `cover-letter`, …).
+
+## Pull requests from forks
+
+GitHub does not give secrets to workflows triggered by pull requests from forks, so the `token` input is empty there and the step fails with a message saying so. Run the job only for branches of your repository:
+
+```yaml
+if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+```
+
+## Without the action
+
+The CLI does the same in any CI:
+
+```yaml
+- run: npx -y @jibaru/latex-api-cli links publish thesis --slug thesis
+  env:
+    LATEX_API_TOKEN: ${{ secrets.LATEX_API_TOKEN }}
+```
+
+Inside GitHub Actions the CLI reads the repository, commit and run URL from the environment, so each version links back to the run that built it.

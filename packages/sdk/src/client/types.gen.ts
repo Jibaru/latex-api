@@ -393,6 +393,102 @@ export type GalleryPatchRequest = {
     hidden?: boolean;
 };
 
+export type Link = {
+    handle: string;
+    slug: string;
+    title: string;
+    visibility: LinkVisibility;
+    /**
+     * Version shown at the URL; null until a build succeeds.
+     */
+    currentVersion: number | null;
+    pages?: number;
+    lastBuild?: LinkLastBuild;
+    createdAt: string;
+    updatedAt: string;
+    links: {
+        /**
+         * Viewer page: the permanent URL to share.
+         */
+        web: string;
+        /**
+         * Always the current PDF.
+         */
+        pdf: string;
+        thumbnail: string;
+        self: string;
+    };
+};
+
+/**
+ * `public`: listed on your profile. `unlisted` (default): anyone with the URL. `private`: only you, with a credential.
+ */
+export type LinkVisibility = 'public' | 'unlisted' | 'private';
+
+export type LinkLastBuild = {
+    status: 'succeeded' | 'failed';
+    at: string;
+    version?: number;
+    reason?: string;
+    message?: string;
+    errors?: number;
+    source?: LinkBuildSource;
+    /**
+     * Owner only.
+     */
+    jobId?: string;
+    /**
+     * Owner only; expires with the job.
+     */
+    logUrl?: string;
+};
+
+export type LinkBuildSource = {
+    repo?: string;
+    commit?: string;
+    ref?: string;
+    /**
+     * Commit, run or pull request URL
+     */
+    url?: string;
+};
+
+export type LinkDetail = Link & {
+    canEdit: boolean;
+    versions: Array<LinkVersion>;
+};
+
+export type LinkVersion = {
+    version: number;
+    pages?: number;
+    pdfBytes: number;
+    engine: Engine;
+    entrypoint: string;
+    fileCount: number;
+    sourceBytes: number;
+    source?: LinkBuildSource;
+    createdAt: string;
+    links: {
+        pdf: string;
+        thumbnail?: string;
+    };
+};
+
+export type LinkBuildRequest = CompileRequest & {
+    title?: string;
+    visibility?: LinkVisibility;
+    source?: LinkBuildSource;
+};
+
+export type LinkPatchRequest = {
+    title?: string;
+    visibility?: LinkVisibility;
+};
+
+export type Handle = {
+    handle: string;
+};
+
 export type GetV1LimitsData = {
     body?: never;
     path?: never;
@@ -1629,3 +1725,359 @@ export type GetV1GalleryByIdThumbnailResponses = {
 };
 
 export type GetV1GalleryByIdThumbnailResponse = GetV1GalleryByIdThumbnailResponses[keyof GetV1GalleryByIdThumbnailResponses];
+
+export type GetV1LinksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/links';
+};
+
+export type GetV1LinksErrors = {
+    /**
+     * Not a user credential
+     */
+    403: Problem;
+};
+
+export type GetV1LinksError = GetV1LinksErrors[keyof GetV1LinksErrors];
+
+export type GetV1LinksResponses = {
+    /**
+     * Your handle, links (newest first) and storage use
+     */
+    200: {
+        handle: string;
+        usedBytes: number;
+        limits: {
+            links: number;
+            versionsKept: number;
+            storageBytes: number;
+        };
+        links: Array<Link>;
+    };
+};
+
+export type GetV1LinksResponse = GetV1LinksResponses[keyof GetV1LinksResponses];
+
+export type PostV1LinksBySlugBuildsData = {
+    body?: LinkBuildRequest;
+    path: {
+        slug: string;
+    };
+    query?: never;
+    url: '/v1/links/{slug}/builds';
+};
+
+export type PostV1LinksBySlugBuildsErrors = {
+    /**
+     * Invalid slug, metadata or project
+     */
+    400: Problem;
+    /**
+     * Not a user credential
+     */
+    403: Problem;
+    /**
+     * Too many links or storage full
+     */
+    409: Problem;
+    /**
+     * LaTeX reported errors (the link keeps its previous version)
+     */
+    422: Problem;
+    /**
+     * Rate limited
+     */
+    429: Problem;
+};
+
+export type PostV1LinksBySlugBuildsError = PostV1LinksBySlugBuildsErrors[keyof PostV1LinksBySlugBuildsErrors];
+
+export type PostV1LinksBySlugBuildsResponses = {
+    /**
+     * New version published
+     */
+    201: {
+        link: LinkDetail;
+        version: LinkVersion;
+        job: {
+            id: string;
+            cached: boolean;
+            durationMs: number;
+        };
+    };
+};
+
+export type PostV1LinksBySlugBuildsResponse = PostV1LinksBySlugBuildsResponses[keyof PostV1LinksBySlugBuildsResponses];
+
+export type DeleteV1LinksBySlugData = {
+    body?: never;
+    path: {
+        slug: string;
+    };
+    query?: never;
+    url: '/v1/links/{slug}';
+};
+
+export type DeleteV1LinksBySlugErrors = {
+    /**
+     * No such link
+     */
+    404: Problem;
+};
+
+export type DeleteV1LinksBySlugError = DeleteV1LinksBySlugErrors[keyof DeleteV1LinksBySlugErrors];
+
+export type DeleteV1LinksBySlugResponses = {
+    /**
+     * Deleted
+     */
+    204: void;
+};
+
+export type DeleteV1LinksBySlugResponse = DeleteV1LinksBySlugResponses[keyof DeleteV1LinksBySlugResponses];
+
+export type GetV1LinksBySlugData = {
+    body?: never;
+    path: {
+        slug: string;
+    };
+    query?: never;
+    url: '/v1/links/{slug}';
+};
+
+export type GetV1LinksBySlugErrors = {
+    /**
+     * No such link
+     */
+    404: Problem;
+};
+
+export type GetV1LinksBySlugError = GetV1LinksBySlugErrors[keyof GetV1LinksBySlugErrors];
+
+export type GetV1LinksBySlugResponses = {
+    /**
+     * Link
+     */
+    200: {
+        link: LinkDetail;
+    };
+};
+
+export type GetV1LinksBySlugResponse = GetV1LinksBySlugResponses[keyof GetV1LinksBySlugResponses];
+
+export type PatchV1LinksBySlugData = {
+    body: LinkPatchRequest;
+    path: {
+        slug: string;
+    };
+    query?: never;
+    url: '/v1/links/{slug}';
+};
+
+export type PatchV1LinksBySlugErrors = {
+    /**
+     * Invalid title or visibility
+     */
+    400: Problem;
+    /**
+     * No such link
+     */
+    404: Problem;
+};
+
+export type PatchV1LinksBySlugError = PatchV1LinksBySlugErrors[keyof PatchV1LinksBySlugErrors];
+
+export type PatchV1LinksBySlugResponses = {
+    /**
+     * Updated
+     */
+    200: {
+        link: LinkDetail;
+    };
+};
+
+export type PatchV1LinksBySlugResponse = PatchV1LinksBySlugResponses[keyof PatchV1LinksBySlugResponses];
+
+export type GetV1MeHandleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/handle';
+};
+
+export type GetV1MeHandleErrors = {
+    /**
+     * Not a user credential
+     */
+    403: Problem;
+};
+
+export type GetV1MeHandleError = GetV1MeHandleErrors[keyof GetV1MeHandleErrors];
+
+export type GetV1MeHandleResponses = {
+    /**
+     * Handle
+     */
+    200: Handle;
+};
+
+export type GetV1MeHandleResponse = GetV1MeHandleResponses[keyof GetV1MeHandleResponses];
+
+export type PutV1MeHandleData = {
+    body: Handle;
+    path?: never;
+    query?: never;
+    url: '/v1/me/handle';
+};
+
+export type PutV1MeHandleErrors = {
+    /**
+     * Invalid or reserved handle
+     */
+    400: Problem;
+    /**
+     * Taken
+     */
+    409: Problem;
+};
+
+export type PutV1MeHandleError = PutV1MeHandleErrors[keyof PutV1MeHandleErrors];
+
+export type PutV1MeHandleResponses = {
+    /**
+     * Changed
+     */
+    200: Handle;
+};
+
+export type PutV1MeHandleResponse = PutV1MeHandleResponses[keyof PutV1MeHandleResponses];
+
+export type GetV1dByHandleData = {
+    body?: never;
+    path: {
+        handle: string;
+    };
+    query?: never;
+    url: '/v1/d/{handle}';
+};
+
+export type GetV1dByHandleErrors = {
+    /**
+     * Unknown handle
+     */
+    404: Problem;
+};
+
+export type GetV1dByHandleError = GetV1dByHandleErrors[keyof GetV1dByHandleErrors];
+
+export type GetV1dByHandleResponses = {
+    /**
+     * Links with `visibility: public` and at least one successful build
+     */
+    200: {
+        handle: string;
+        links: Array<Link>;
+    };
+};
+
+export type GetV1dByHandleResponse = GetV1dByHandleResponses[keyof GetV1dByHandleResponses];
+
+export type GetV1dByHandleBySlugData = {
+    body?: never;
+    path: {
+        handle: string;
+        slug: string;
+    };
+    query?: never;
+    url: '/v1/d/{handle}/{slug}';
+};
+
+export type GetV1dByHandleBySlugErrors = {
+    /**
+     * Unknown link, or private
+     */
+    404: Problem;
+};
+
+export type GetV1dByHandleBySlugError = GetV1dByHandleBySlugErrors[keyof GetV1dByHandleBySlugErrors];
+
+export type GetV1dByHandleBySlugResponses = {
+    /**
+     * Link with its versions
+     */
+    200: {
+        link: LinkDetail;
+    };
+};
+
+export type GetV1dByHandleBySlugResponse = GetV1dByHandleBySlugResponses[keyof GetV1dByHandleBySlugResponses];
+
+export type GetV1dByHandleBySlugPdfData = {
+    body?: never;
+    path: {
+        handle: string;
+        slug: string;
+    };
+    query?: {
+        /**
+         * A specific version; defaults to the current one.
+         */
+        v?: number;
+        download?: 'true' | 'false';
+    };
+    url: '/v1/d/{handle}/{slug}/pdf';
+};
+
+export type GetV1dByHandleBySlugPdfErrors = {
+    /**
+     * Unknown link, no successful build yet, or version pruned
+     */
+    404: Problem;
+};
+
+export type GetV1dByHandleBySlugPdfError = GetV1dByHandleBySlugPdfErrors[keyof GetV1dByHandleBySlugPdfErrors];
+
+export type GetV1dByHandleBySlugPdfResponses = {
+    /**
+     * PDF
+     */
+    200: Blob | File;
+};
+
+export type GetV1dByHandleBySlugPdfResponse = GetV1dByHandleBySlugPdfResponses[keyof GetV1dByHandleBySlugPdfResponses];
+
+export type GetV1dByHandleBySlugThumbnailData = {
+    body?: never;
+    path: {
+        handle: string;
+        slug: string;
+    };
+    query?: {
+        /**
+         * A specific version; defaults to the current one.
+         */
+        v?: number;
+        download?: 'true' | 'false';
+    };
+    url: '/v1/d/{handle}/{slug}/thumbnail';
+};
+
+export type GetV1dByHandleBySlugThumbnailErrors = {
+    /**
+     * Unknown link or no thumbnail
+     */
+    404: Problem;
+};
+
+export type GetV1dByHandleBySlugThumbnailError = GetV1dByHandleBySlugThumbnailErrors[keyof GetV1dByHandleBySlugThumbnailErrors];
+
+export type GetV1dByHandleBySlugThumbnailResponses = {
+    /**
+     * PNG
+     */
+    200: Blob | File;
+};
+
+export type GetV1dByHandleBySlugThumbnailResponse = GetV1dByHandleBySlugThumbnailResponses[keyof GetV1dByHandleBySlugThumbnailResponses];

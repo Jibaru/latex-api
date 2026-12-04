@@ -1,0 +1,21 @@
+{
+  "name": "@latex-api/action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action: compile a LaTeX project with the LaTeX API, annotate errors and publish to a permanent link.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@jibaru/latex-api-sdk": "workspace:^",
+    "@latex-api/config": "workspace:*",
+    "@types/node": "^22.0.0",
+    "tsdown": "^0.23.1",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.5"
+  }
+}
